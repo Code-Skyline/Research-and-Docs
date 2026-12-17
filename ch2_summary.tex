@@ -1,0 +1,29 @@
+% Section 2.3 -- Chapter summary. Include from the chapter file with \input{ch2_summary},
+% after \input{market_survey}. REVIEW: the market survey summary moved here and now
+% covers the whole chapter.
+
+\section{Summary and Implications}
+\label{sec:ch2-summary}
+
+This chapter reviewed the literature on code metrics and analysis techniques (Section~\ref{sec:lit-review}) and on dynamic analysis and runtime observability (Section~\ref{sec:dyn-lit}), and surveyed the tools that are available in the market (Section~\ref{sec:market-survey}). This section consolidates the findings of the three parts and states what they imply for the design of CodeSkyline.
+
+\medskip\noindent\textbf{Summary of the Literature Review}\par\nobreak\smallskip
+
+The literature review leads to three conclusions that shape CodeSkyline.
+
+\medskip\noindent\textbf{Static metrics.}\par\nobreak\smallskip
+Static metrics are largely dominated by code size and cannot rank the severity of defects, whereas repository-history measures such as relative churn and change coupling supply the priority signal that static analysis lacks. AI-generated code weakens per-function metrics further (Section~\ref{sec:metrics-summary}).
+
+\medskip\noindent\textbf{Dynamic analysis.}\par\nobreak\smallskip
+Dynamic analysis fills the blind spots of static analysis, and the building blocks for low-overhead, standardized, multi-language runtime collection and for city-style trace visualization already exist (Section~\ref{sec:dyn-lit}). They were, however, developed separately and for other purposes, and none of them joins runtime evidence with commit history or uses traffic to prioritize engineering work. Since static metrics are poor predictors of bug severity (Section~\ref{sec:metrics-summary}), the traffic signal that the dynamic component can supply is the natural complement. Section~\ref{sec:dyn-gapsection} analyzes the remaining cost, language and validation limits as design gaps.
+
+\medskip\noindent\textbf{Conflict awareness.}\par\nobreak\smallskip
+Research prototypes for proactive conflict awareness establish the early detection of collisions as a recognized problem, without a production-ready successor (Section~\ref{sec:conflict}).
+
+\medskip\noindent\textbf{Summary of the Market Survey}\par\nobreak\smallskip
+
+The market survey indicates that existing tools address codebase understanding from separate directions: static quality analysis, behavioral analysis of past changes, static three-dimensional rendering, management reporting and single-diff review. Semantic and metrics layers standardize metric definitions, but require them to be declared and deployed in advance; they are one candidate way of exposing runtime metrics to the rest of the platform (Section~\ref{sec:existing-tools}). None of the surveyed tools combines spatial visualization, temporal evolution and prediction of collisions between concurrent changes. The exploratory user survey, although limited in size, identifies dependency opacity and ownership uncertainty as the dominant difficulties and highlights performance, LLM cost and usability as the principal adoption barriers.
+
+\medskip\noindent\textbf{Implications for CodeSkyline}\par\nobreak\smallskip
+
+Together, these findings support the positioning of CodeSkyline as a forward-looking tool that joins historical coupling with in-flight work and runtime evidence. They define the requirements that the system design must satisfy, and Section~\ref{sec:dyn-gapsection} derives the corresponding design implications and gaps for the dynamic component, which frame the design and evaluation work in the following chapters.

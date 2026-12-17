@@ -1,0 +1,260 @@
+% Section 2.2 -- Market Survey. Include from the chapter file with \input{market_survey},
+% after \input{lit_review}. Revised after supervisor review (see comments marked REVIEW).
+% Requires: booktabs, tabularx, enumitem (loaded in main.tex).
+
+\section{Market Survey}
+\label{sec:market-survey}
+
+% REVIEW: "available in the market and targeted by our proposal".
+This section examines which of the capabilities targeted by our proposal are already available in the market, whether in commercial, open-source or academic tools, and which requirements prospective users place on such a system. It comprises two complementary components: a review and comparative analysis of existing tools (Sections~\ref{sec:existing-tools} and~\ref{sec:comparison}) and an exploratory survey of prospective users (Section~\ref{sec:user-survey}). The results are consolidated into a positioning statement in Section~\ref{sec:positioning} and summarized, together with the literature review, in Section~\ref{sec:ch2-summary}.
+
+% REVIEW: "We are proposing"; the four analysis layers are briefly explained.
+Our proposed system is a web-based platform that renders a Git repository as a \textbf{three-dimensional city} and extends this rendering along the \textbf{temporal axis (the fourth dimension)} through the commit history. Its central contribution is combining \textbf{change-coupling history with the state of in-flight work}—namely open branches and pull requests—to \textbf{predict where concurrent development efforts are likely to collide before they are merged}~\cite{team_docs}. The envisaged platform combines four analysis layers:
+
+\begin{itemize}[nosep]
+  \item \textbf{Static analysis} measures the structure of the source code at a given commit, such as its size, complexity and dependencies, without executing it (Section~\ref{sec:static-metrics}).
+  \item \textbf{Dynamic analysis} observes the running system, for example its traffic, error rates and observed call dependencies, and joins these observations to the repository history through commit identifiers, extending the analysis from the structure and evolution of the code to its execution (Sections~\ref{sec:dynamic-metrics} and~\ref{sec:dyn-lit}).
+  \item \textbf{Feature-based analysis} links commits, pull requests and execution footprints to the functional requirements and issues they implement, so that the codebase can be examined feature by feature (Section~\ref{sec:dyn-feature}).
+  \item \textbf{LLM-based analysis} uses large language models to explain and investigate the results produced by the other three layers (Section~\ref{sec:ai-metrics}).
+\end{itemize}
+
+The platform is conceived as an \textbf{open-core product}, offering an open-source community core alongside enterprise features for security, compliance and access control.
+
+The surveyed tools were assessed along ten capability dimensions, defined in Table~\ref{tab:capabilities}. Information was drawn from vendor documentation, project repositories, published research and the project team's consolidated market study~\cite{team_docs}. All web sources were accessed on 2 and 3 December 2026.
+
+% ------------------------------------------------------------------
+\subsection{Landscape of Existing Tools and Building Blocks}
+\label{sec:existing-tools}
+
+\noindent\textbf{Taxonomy of Existing Tools}\par\smallskip\nopagebreak
+The tools relevant to our proposed system fall into eight categories, each addressing a distinct facet of codebase understanding:
+
+\begin{itemize}[nosep]
+  \item \textbf{Static quality and security analysis.} Tools that analyze a snapshot of the source code against rule sets, for example SonarQube.
+  \item \textbf{Behavioral code analysis.} Tools that mine version-control history to identify hotspots, change coupling and knowledge distribution, for example CodeScene.
+  \item \textbf{Software cities.} Tools that map structural code metrics onto a three-dimensional urban metaphor, for example CodeCity and CodeCharta.
+  \item \textbf{Engineering intelligence platforms.} Tools that aggregate repository and project-tracking data into management reporting, for example GitClear, Seerene, Jellyfish and LinearB.
+  \item \textbf{LLM-assisted review.} Tools that apply large language models to code changes, for example Greptile and CodeRabbit.
+  \item \textbf{Codebase mapping.} Products that generate maps of the dependency structure of a codebase, for example CodeSee.
+  \item \textbf{Dynamic analysis and runtime visualization.} Tools that visualize the runtime behavior of a system, for example ExplorViz, which renders live traces in a city metaphor~\cite{explorviz_zoom}.
+  \item \textbf{Semantic and metrics layers.} Middleware that centralizes the definition of business metrics between the data store and its consumers, for example Looker (LookML), Tableau Pulse, the dbt Semantic Layer and Cube Core.
+\end{itemize}
+
+A second distinction concerns \textbf{temporal orientation}. Static analyzers and software cities describe the codebase as it exists at a \textbf{single point in time}. Behavioral and management tools describe \textbf{what has already happened}. LLM review tools reason over a \textbf{single diff}. \textbf{None of these categories reasons about work currently in progress in relation to the historical coupling structure of the code}, which is the gap our proposed system addresses. Academic systems for proactive conflict awareness were reviewed in Section~\ref{sec:conflict}.
+
+\vspace{0.8em}
+\noindent\textbf{Direct Alternatives}\par\smallskip\nopagebreak
+Four tools overlap most closely with the capabilities of our proposed system and are analyzed individually.
+
+\paragraph{SonarQube.}
+SonarQube is a static analysis platform that evaluates code against quality and security rules and enforces the results through quality gates in pull-request workflows. Its commercial self-managed editions (Developer, Enterprise and Data Center) are licensed per instance and per year according to the number of lines of code analyzed, whereas the Community Build is free and SonarQube Cloud is free for open-source projects~\cite{sonar_editions,sonar_oss,sonar_pricing}. SonarSource also provides a Model Context Protocol (MCP) server that exposes analysis results to AI workflows~\cite{sonar_pricing}, which accounts for its partial rating in the agentic dimension. Because the analysis operates on a snapshot of the code, SonarQube \textbf{neither models change history nor offers a spatial representation}.
+
+\paragraph{CodeScene.}
+CodeScene is a proprietary behavioral code analysis platform whose analyses build on Tornhill's work on mining version-control history~\cite{tornhill2018}. Unlike traditional static analyzers that inspect a single snapshot, it incorporates the temporal dimension and analyzes the evolution of the whole system, prioritizing findings according to how the organization actually works with the code~\cite{codescene_faq}. It identifies hotspots, change coupling and knowledge islands, and its paid plans integrate with pull requests to report declines in code health as a soft quality gate~\cite{codescene_faq}. Licensing is based on the number of active developers in the analyzed codebases, with a free tier available~\cite{capterra_codescene}. However, CodeScene \textbf{does not provide a three-dimensional representation, and its analyses are strictly retrospective}, offering no view of work that has been planned or started but not yet merged.
+
+\paragraph{CodeCity.}
+CodeCity is the reference implementation of the city metaphor in software visualization, in which the system is depicted as a city, packages as districts and classes as buildings, with structural metrics determining building dimensions~\cite{wettel_thesis,seccityvr}. The tool supports building selection and querying and overlays design-flaw information in the form of disharmony maps~\cite{team_docs}. As an academic tool targeting structural comprehension of a single snapshot, it \textbf{does not mine version-control history for behavioral signals and is not delivered as a continuously updated service}. Subsequent research has noted that the city metaphor in its original form is limited when depicting system evolution~\cite{vissoft2020}.
+
+\paragraph{CodeCharta.}
+CodeCharta is an open-source tool, maintained by MaibornWolff, that visualizes codebases as three-dimensional cities (3D treemaps) from metrics supplied in its own JSON-based exchange format~\cite{codecharta}. It runs locally, renders in the client and can ingest metrics produced by external tools such as SonarQube or CSV exports~\cite{team_docs}. Because it \textbf{has no native temporal view and derives no behavioral measures itself}, its behavioral capability is rated partial, limited to whatever the imported metrics contain.
+
+\vspace{0.8em}
+\noindent\textbf{Indirect, Adjacent, and Academic Alternatives}\par\smallskip\nopagebreak
+A second group of products addresses parts of the problem space without competing directly with a spatial, history-aware conflict-prediction tool.
+
+\paragraph{Engineering intelligence platforms.}
+GitClear provides software engineering intelligence in the form of velocity, DORA and AI-authorship metrics, delivered as two-dimensional scorecards and pull-request tooling~\cite{team_docs}. Seerene produces executive-level software maps and reports on the return on investment of technical-debt reduction, targeting management rather than interactive developer exploration~\cite{team_docs}. Jellyfish and LinearB align Git commits with issue-tracker allocation and thereby orient their analysis toward \textbf{past effort and delivery velocity rather than prospective code collisions}~\cite{team_docs}.
+
+\paragraph{LLM-based review assistants.}
+Greptile and CodeRabbit apply language models to automated pull-request review. Their scope is \textbf{restricted to the individual diff}; they do not reason about the global, multi-branch architecture of the codebase or about interactions between concurrent changes~\cite{team_docs}.
+
+\paragraph{Codebase mapping.}
+CodeSee offered automated dependency maps of a codebase that could be annotated with team knowledge~\cite{cbinsights_codesee}. The company was acquired by GitKraken in 2024~\cite{cbinsights_codesee,citybiz_codesee}. Its maps describe the existing structure of the code and \textbf{do not score the likelihood of collisions between concurrent changes}~\cite{team_docs}.
+
+\paragraph{Dynamic software cities.}
+ExplorViz is a web-based tool that employs the city metaphor with a focus on live trace visualization~\cite{explorviz_zoom}. It has been extended to integrate static and dynamic analysis results into code review through a software city linked from the Git hosting service~\cite{explorviz_review}. It therefore demonstrates that \textbf{runtime information can be combined with a city representation}, which is relevant should our proposed system incorporate dynamic metrics. To the best of the authors' knowledge, it does not forecast collisions between concurrent changes from coupling history.
+
+\paragraph{Academic prototypes.}
+Research systems for proactive conflict awareness, namely Palantir~\cite{palantir}, Crystal~\cite{crystal}, WeCode~\cite{wecode} and Cassandra~\cite{cassandra}, were reviewed in Section~\ref{sec:conflict}. To the best of the authors' knowledge, \textbf{none of them has been transferred into a production-ready commercial service}~\cite{team_docs}.
+
+\vspace{0.8em}
+\noindent\textbf{Semantic and Metrics Layers (Candidate Building Blocks)}\par\smallskip\nopagebreak
+A further group of products does not analyze code at all but standardizes how metrics are defined and served. Semantic and metrics layers are middleware sitting between physical data schemas and consuming tools, ensuring a metric is defined once and reused across every dashboard, report or API client. They matter for our proposed system in one specific respect: the dynamic component produces runtime metrics (traffic, error rates and observed call dependencies; Section~\ref{sec:dynamic-metrics}) that must be exposed consistently to the rest of the platform, making a semantic layer a \textbf{candidate architectural building block rather than a competing product}.
+
+\paragraph{Commercial platforms.}
+Looker was an early proponent of this decoupling through its modeling language, LookML, a declarative description of SQL expressions, measures and table relationships (``explores'') stored in a version-controlled repository~\cite{lookml_docs}. Its centralization is strict, but changing a dimension or parameter requires committing and deploying updated model files before the change takes effect, introducing a \textbf{delay between definition and use}~\cite{lookml_docs,lookml_guide}. Tableau Pulse provides a site-wide metrics layer in which metric definitions carry shared metadata so that edits propagate to derived metrics~\cite{tableau_pulse_help,tableau_metrics_layer}. It is oriented toward metric consumption—followed metrics, digests and automated insights—rather than building new entity relationships on demand.
+
+\paragraph{Open-source frameworks.}
+The dbt Semantic Layer, powered by the MetricFlow engine, stores metric definitions in YAML specifications containing facts, dimensions and join definitions, which MetricFlow compiles into warehouse-specific SQL on demand~\cite{dbt_sl_docs,dbt_sl_blog}. However, the configuration is \textbf{fixed at deployment time}, and any new or volatile definition requires editing the underlying files. Cube Core is an open-source headless semantic layer that exposes shared business models through REST, GraphQL and SQL interfaces with an integrated caching layer for low latency~\cite{cube_headless}. Its data model is likewise declared in advance, preventing relationships from being rebound freely in response to live events.
+
+Table~\ref{tab:semantic} summarizes how the three tools compared by the project team differ along the dimensions relevant to runtime metric exposure.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Semantic-layer tools compared by definition mechanism, runtime flexibility and interfaces~\cite{lookml_docs,dbt_sl_docs,cube_headless}.}
+  \label{tab:semantic}
+  \small
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Tool} & \textbf{Definition mechanism} & \textbf{Change at runtime} & \textbf{Interfaces} \\
+    \midrule
+    Looker (LookML)    & Manual LookML mapping    & Predefined metrics only; redeployment through Git & Proprietary SDKs \\
+    dbt Semantic Layer & Manual YAML declarations & Not possible without a deployment                  & GraphQL, ADBC, JDBC \\
+    Cube Core          & Manual JavaScript mapping & Dependent on the configuration files              & SQL, REST, GraphQL \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Academic background.}
+In the research literature, linking heterogeneous data sources at runtime is discussed under software-defined data virtualization. Reported approaches turn query execution plans into graph traversals before physical compilation, reducing redundant computation; the open problem remains balancing the cost of recalculating links dynamically against raw database performance.
+% TODO (verify): this paragraph is taken from the team's Chapter 2 draft without a source; add a citation or remove it before submission.
+
+\paragraph{Limitations common to the surveyed layers.}
+Two limitations recur across these layers. First, all of them \textbf{require declarations to be written, validated and deployed before use}, preventing unforeseen metrics from being introduced during a live session. Second, when deeply nested associations across unrelated tables are recomputed, they rely on join-heavy queries or static pre-aggregation caches that \textbf{can drift out of sync with the source data}~\cite{team_docs}. Consequently, if our proposed system adopts a semantic layer to expose runtime metrics, that layer \textbf{must accept new metric definitions without a rebuild}—a capability none of the reviewed products provides out of the box.
+
+% ------------------------------------------------------------------
+\subsection{Comparative Feature Analysis}
+\label{sec:comparison}
+
+% REVIEW: "define each capability first".
+Table~\ref{tab:capabilities} defines the ten capability dimensions along which the tools are compared.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Capability dimensions used in the comparison.}
+  \label{tab:capabilities}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{4.4cm}Y@{}}
+    \toprule
+    \textbf{Capability} & \textbf{Definition} \\
+    \midrule
+    3D spatial visualization & Renders the codebase as a navigable three-dimensional scene in which code entities are mapped to geometric objects such as buildings. \\
+    Temporal (``4D'') evolution view & Lets the user move the visualization through the commit history to see how structure and metrics change over time. \\
+    Behavioral analysis & Derives measures from version-control history, such as hotspots (frequently changed, complex code), change coupling and code ownership. \\
+    Agentic / LLM forensic analysis & Uses language models or agents to explain, query or investigate analysis results, including exposing them to AI tools. \\
+    Predictive look-ahead clash detection & Forecasts collisions between concurrent changes before they are merged. \\
+    Client-side GPU rendering & Renders the visualization on the user's device using its graphics processor rather than on a server. \\
+    Continuous cloud SaaS & Is offered as a hosted service that re-analyzes repositories continuously as they change. \\
+    Local-only / zero-telemetry mode & Can run entirely on the user's own infrastructure without sending code or usage data to the vendor. \\
+    Automated PR quality gates & Evaluates pull requests against rules and reports a pass or fail status in the review workflow. \\
+    Vulnerability / SAST scanning & Detects security weaknesses in the source code through static application security testing. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Table~\ref{tab:features} compares our proposed system with the four direct alternatives along these dimensions. The column for our proposed system denotes its intended capability set rather than features already implemented.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Capability comparison of our proposed system with direct alternatives~\cite{team_docs}.}
+  \label{tab:features}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.9cm}*{5}{>{\centering\arraybackslash}X}@{}}
+    \toprule
+    \textbf{Capability} & \textbf{Proposed System (planned)} & \textbf{SonarQube} & \textbf{CodeScene} & \textbf{CodeCity} & \textbf{CodeCharta} \\
+    \midrule
+    3D spatial visualization                 & Yes & No            & No  & Yes     & Yes     \\
+    Temporal (``4D'') evolution view         & Yes & No            & Yes & No      & No      \\
+    Behavioral analysis (hotspots, coupling) & Yes & No            & Yes & No      & Partial \\
+    Agentic / LLM forensic analysis          & Yes & Partial (MCP) & No  & No      & No      \\
+    Predictive look-ahead clash detection    & Yes & No            & No  & No      & No      \\
+    Client-side GPU rendering                & Yes & No            & No  & Partial & Yes     \\
+    Continuous cloud SaaS                    & Yes & Yes           & Yes & No      & No      \\
+    Local-only / zero-telemetry mode         & No  & Self-host     & No  & No      & Yes     \\
+    Automated PR quality gates               & Yes & Yes           & Yes & No      & No      \\
+    Vulnerability / SAST scanning            & Yes & Yes           & No  & No      & No      \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Three observations follow from Table~\ref{tab:features}. First, \textbf{spatial and temporal capabilities are not combined in any existing tool}: CodeCity and CodeCharta provide a three-dimensional view without temporal analysis, whereas CodeScene provides temporal and behavioral analysis without a spatial view. Second, \textbf{no existing tool offers predictive detection of collisions between concurrent changes}. Third, quality-gate enforcement and vulnerability scanning—the primary strengths of SonarQube and CodeScene—are included in the intended capability set of our proposed system, reflecting user demand identified in Section~\ref{sec:user-survey}.
+
+Table~\ref{tab:orientation} classifies the indirect alternatives alongside our proposed system by the temporal orientation of their analysis.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Temporal orientation of existing tools and of our proposed system~\cite{team_docs}.}
+  \label{tab:orientation}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXl@{}}
+    \toprule
+    \textbf{Tool} & \textbf{Primary focus} & \textbf{Orientation} \\
+    \midrule
+    CodeScene             & Change coupling, bus factor, knowledge islands     & Backward-looking \\
+    Seerene               & Executive software maps, technical-debt ROI        & Backward-looking \\
+    Jellyfish / LinearB   & Git and issue-tracker join, allocation reporting   & Backward-looking \\
+    CodeCharta            & 3D city rendering of code metrics                  & Static \\
+    Greptile / CodeRabbit & LLM review of a single pull request                & Diff-scoped \\
+    Proposed System       & Coupling history combined with in-flight work      & Forward-looking \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Exploratory User Survey}
+\label{sec:user-survey}
+
+% REVIEW: state that the team ran the survey, how many took part and how it was run; questionnaire in appendix.
+To complement the tool analysis with empirical evidence on user needs, the project team designed and administered an online questionnaire using \textbf{[TODO: tool, e.g., Google Forms]}. It was distributed through \textbf{[TODO: channel]} between \textbf{[TODO: dates]}, and \textbf{14 software engineers, developers and interns completed it ($N = 14$)}. The questionnaire examined difficulties encountered when joining an existing codebase or collaborating on multi-developer projects, the likelihood that candidate secondary features would increase adoption, and open-ended concerns regarding usability and adoption. It combined multi-selection items, likelihood ratings and free-text responses; the full questionnaire is reproduced in Appendix~\ref{app:questionnaire}.
+
+% REVIEW: "Friction points" renamed; counts reported next to percentages.
+\paragraph{Reported difficulties.}
+Two difficulties dominated the multi-selection responses. \textbf{Opacity of architectural dependencies}—understanding how components and modules connect—was reported by \textbf{11 of the 14 respondents (78.6\%)}. \textbf{Reading legacy code without knowledge of the author's intent or historical context} was reported by \textbf{8 respondents (57.1\%)}. Secondary difficulties included unexpected side effects, where modifying one module breaks unrelated components, and poor visibility into concentrated technical debt and deprecated conventions.
+
+\paragraph{Feature demand.}
+Two secondary features attracted unexpectedly high interest, as summarized in Table~\ref{tab:survey}, whereas real-time IDE extensions and automated pull-request review were rated lower.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Principal quantitative results of the exploratory survey ($N = 14$).}
+  \label{tab:survey}
+  \small
+  \begin{tabularx}{\textwidth}{@{}Xrr@{}}
+    \toprule
+    \textbf{Finding} & \textbf{Respondents} & \textbf{Share} \\
+    \midrule
+    Dependency opacity reported as a difficulty                                         & 11 & 78.6\% \\
+    Integration with project-management tools rated highly likely to increase adoption  & 11 & 78.6\% \\
+    Legacy code and ownership uncertainty reported as a difficulty                      & 8  & 57.1\% \\
+    Integrated vulnerability scanning rated highly likely to increase adoption          & 8  & 57.1\% \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Adoption barriers.}
+The free-text responses identified three recurring concerns: \textbf{rendering latency and GPU resource consumption} on large monorepositories; \textbf{LLM token costs and subscription pricing} for analyses requiring full-codebase context; and the \textbf{learning curve of a three-dimensional interface}, which respondents expected to remain intuitive with minimal setup.
+
+\paragraph{Design implications.}
+The two dominant difficulties correspond directly to the core behavioral analyses planned for our proposed system, namely \textbf{change-coupling detection and knowledge-silo identification}. The reported barriers translate into three non-functional requirements: \textbf{responsive rendering on large repositories, bounded LLM usage cost, and minimal configuration effort}.
+
+\paragraph{Limitations of the survey.}
+The sample is small, was obtained through convenience sampling and consists of self-reported responses from a population not necessarily representative of the primary target users, namely technical leads and engineering managers. Accordingly, the percentages do not support statistical inference; the survey serves instead as \textbf{exploratory requirements elicitation} generating hypotheses for evaluation in later phases.
+
+% ------------------------------------------------------------------
+\subsection{Market Positioning, Gap, and Limitations}
+\label{sec:positioning}
+
+The market analysis demonstrates that the individual building blocks required to understand and govern a codebase exist, but they remain fragmented across separate products. Change coupling, bus factor and knowledge islands are provided by CodeScene~\cite{codescene_faq}; three-dimensional city rendering is provided by CodeCity and CodeCharta~\cite{wettel_thesis,codecharta}; reporting that joins version-control data with issue tracking is provided by engineering intelligence platforms; and LLM review operates at the scope of a single pull request~\cite{team_docs}. What is absent, to the best of the authors' knowledge, is a platform that \textbf{joins the historical coupling structure of a codebase with the branches and pull requests currently in flight to forecast collisions between teams before merge time}.
+
+To fill this gap, we introduce \textbf{CodeSkyline}, our proposed system, whose defining contribution is this exact combination of historical coupling and live, in-flight development state. Removing either input—the historical coupling or the in-flight work—eliminates the predictive capability rather than merely degrading it. % REVIEW: "signal" replaced.
+Information about in-flight work is extracted from open branches and draft pull requests and, where available, enriched with active issue-tracker tasks so that the approach does not depend solely on ticket hygiene~\cite{team_docs}. The three-dimensional city serves as the interactive interface through which these collision forecasts and behavioral metrics are communicated.
+
+% REVIEW: "of what?"
+\paragraph{Expected strengths of CodeSkyline.}
+\begin{itemize}[nosep]
+  \item \textbf{Unified spatial, temporal and behavioral view:} Combines 3D city rendering, commit-history evolution and change-coupling analysis in a single platform.
+  \item \textbf{Proactive conflict prediction:} Forecasts potential collisions between concurrent changes before pull requests are merged.
+  \item \textbf{Zero-install browser access:} Requires no specialized hardware beyond a standard web browser and operates directly on public or private Git repositories.
+  \item \textbf{Open-core adoption model:} Pairs a free, open-source community core with paid enterprise features for governance and compliance.
+\end{itemize}
+
+\paragraph{Anticipated limitations of our proposed system.}
+\begin{itemize}[nosep]
+  \item \textbf{Niche target audience:} Focusing on engineering leads and software architects narrows the initial addressable market.
+  \item \textbf{Repository trust barrier:} Ingesting private source-code repositories into a cloud service creates security and trust hurdles for enterprise adoption.
+  \item \textbf{Pending composite health metric:} A single summary score comparable to CodeScene's Code Health is still under formulation.
+  \item \textbf{Narrower external ingestion:} Data ingestion is currently narrower than that of CodeCharta, which imports metrics from multiple external static tools.
+  \item \textbf{Runtime instrumentation overhead:} Dynamic metrics, when enabled, cover only executed code paths and introduce runtime overhead that must be bounded.
+  \item \textbf{Absence of empirical benchmarks:} As a newly proposed system, it lacks an established track record or benchmark results, which later evaluation phases will address.
+\end{itemize}

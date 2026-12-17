@@ -1,0 +1,42 @@
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{cite}
+\usepackage{hyperref} % keep last
+
+% Column types used by the tables in lit_review.tex
+% P{w}: fixed-width, left-aligned column; Y: flexible (tabularx) left-aligned column
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Number down to subsubsections so that \ref to them gives the right number
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+\tableofcontents
+
+\chapter{Introduction}
+\label{ch:intro}
+
+\chapter{Background and Related Work}
+\label{ch:background}
+\input{ch2_lit_review}      % Section 2.1
+\input{ch2_market_survey}   % Section 2.2
+\input{ch2_summary}     % Section 2.3
+
+% \chapter{Preliminary Validation}
+% \label{ch:v's}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

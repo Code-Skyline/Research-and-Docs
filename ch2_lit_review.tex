@@ -1,0 +1,841 @@
+% Section 2.2 -- Literature Review. Include from the chapter file with \input{lit_review}.
+% Requires: amsmath, booktabs, tabularx, longtable, array, enumitem (loaded in main.tex),
+% plus the column types P{<width>} and Y defined in main.tex.
+%
+% Heading convention: \section, \subsection and \subsubsection only (no deeper levels).
+% Minor headings are bold titles on their own line, written as:
+%   \medskip\noindent\textbf{Title}\par\nobreak\smallskip
+% Emphasis convention: bold only (\textbf); \emph is not used.
+%
+% Structure:
+%   Literature Review
+%     Code Metrics
+%       Static Code Metrics
+%       Empirical Evidence on Static Metrics
+%       Dynamic Code Metrics
+%       Repository-History Metrics
+%     Code Analysis Techniques
+%       Proactive Conflict Awareness
+
+\section{Literature Review}
+\label{sec:metrics}
+\label{sec:lit-review}
+
+This section reviews the code metrics and analysis techniques that can feed CodeSkyline. It first surveys the known metrics: static metrics (Section~\ref{sec:static-metrics}), the empirical evidence on how well they work (Section~\ref{sec:empirical}), dynamic metrics (Section~\ref{sec:dynamic-metrics}) and repository-history metrics (Section~\ref{sec:repo}). It then reviews the automated analysis techniques (Section~\ref{sec:techniques}), including proactive conflict awareness (Section~\ref{sec:conflict}). Section~\ref{sec:ai-metrics} then examines how LLM code generation changes the validity of these metrics and which new metrics have been proposed. Section~\ref{sec:metrics-summary} summarizes the findings and what they imply for CodeSkyline.
+
+% ==================================================================
+\subsection{Code Metrics}
+\label{sec:code-metrics}
+\label{sec:analysis-types}
+
+Metrics come from three complementary kinds of code analysis, which differ in what they examine and in what they cannot see (Table~\ref{tab:analysis-types}). \textbf{Static analysis} inspects source code, syntax trees or bytecode without running the program. It covers the whole codebase but cannot show runtime behavior. \textbf{Dynamic analysis} observes a running program and so reveals actual behavior, but only for the code paths that the observed runs exercised~\cite{ernst2003}. \textbf{Repository analysis} examines the version-control history rather than the code itself, showing how the code evolves: which files change often, which change together and who changes them. The metrics of each kind are reviewed in turn below.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The three paradigms of code analysis.}
+  \label{tab:analysis-types}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{1.9cm}YP{1.5cm}YY@{}}
+    \toprule
+    \textbf{Type} & \textbf{Examines} & \textbf{Runs code?} & \textbf{Example metrics} & \textbf{Main blind spot} \\
+    \midrule
+    Static     & Source code, ASTs, bytecode             & No  & LOC, cyclomatic complexity, CBO/CE, LCOM                  & Runtime behavior, dynamic binding, concurrency \\
+    Dynamic    & Running program, memory, traces         & Yes & Execution footprint, lock density, memory allocation     & Code paths that were not executed \\
+    Repository & Commit history, diffs, authorship       & No  & Change frequency, code churn, change coupling, ownership & What the code actually does \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsubsection{Static Code Metrics}
+\label{sec:static-metrics}
+
+Static metrics are computed directly from source text, abstract syntax trees (ASTs) or bytecode. They are grouped below into size, complexity, coupling/cohesion/inheritance, documentation and readability, and composite metrics.
+
+\medskip\noindent\textbf{Size Metrics}\par\nobreak\smallskip
+
+\textbf{Lines of Code (LOC)} counts the lines of a unit of code, at any level from function to repository. Several variants exist: physical LOC (all lines), SLOC/NCLOC (non-blank, non-comment lines), CLOC (comment lines) and logical LOC (LLOC), which counts executable statements and so removes the effect of formatting style. LOC is, together with cyclomatic complexity, the most frequently mentioned metric in the systematic review of Ardito et al.~\cite{ardito2020}. Its main weakness is that there is no single agreed way of counting lines: tools disagree on blank lines and on whether to count physical lines or logical instructions, so a tool must state its counting rule exactly~\cite{ardito2020}.
+
+Dimaridou et al.~\cite{dimaridou2017} define further class-level size metrics: \textbf{TLOC/TLLOC} (physical and logical lines including nested classes), \textbf{TNA} (total number of attributes), \textbf{NPM} (number of public methods, i.e., the exposed API surface) and \textbf{NUMPAR} (number of parameters across public methods).
+
+\medskip\noindent\textbf{Complexity Metrics}\par\nobreak\smallskip
+
+\textbf{McCabe cyclomatic complexity (CC, McCC)} is the number of linearly independent paths through a function:
+\begin{equation}
+  V(G) = E - N + 2P,
+\end{equation}
+where $E$ and $N$ are the edges and nodes of the control-flow graph and $P$ is the number of connected components. For a single function it equals the number of decision points (\texttt{if}, loops, \texttt{case}, \texttt{\&\&}, \texttt{||}) plus one. It is cheap to compute and nearly language-independent, but it ignores nesting: deeply nested code scores the same as flat code~\cite{ardito2020}.
+
+Several metrics address this gap. \textbf{Nesting Level (NL)} or \textbf{Nested Block Depth (NBD)} is the maximum depth of nested control structures in a method~\cite{dimaridou2017,mashhadi2022}. \textbf{Cognitive complexity}~\cite{campbell2023} is designed to reflect understandability: nested structures cost more than sequential ones, and a whole \texttt{switch} counts as one decision rather than one per case. It still needs a parser for each language and has language-specific exceptions. \textbf{Indentation-based complexity}, also called \textbf{Proxy Indentation (PI)}, uses the variation of line indentation as a parser-free proxy for structure. It is sensitive to nesting, but it depends on consistent formatting and its values have no direct interpretation~\cite{tornhill2018,mashhadi2022}. \textbf{McClure complexity (ML)} extends McCabe by accounting for the control variables and comparisons inside predicates~\cite{mashhadi2022}.
+
+Ou\'edraogo et al.~\cite{ouedraogo2025} show that cognitive complexity fails for test code: tests are flat sequences of setup, calls and assertions, so over 99\% of LLM-generated test methods scored zero under PMD's implementation. Their \textbf{Test-aware Cognitive Complexity (CCTR)} adds test-specific terms:
+\begin{equation}
+  \mathrm{CCTR} = \alpha N + \beta A + \gamma M + \delta T,
+\end{equation}
+where $N$ is the cognitive complexity, $A$ the number of assertions, $M$ the number of mocking calls and $T$ a score for test annotations; all weights are set to 1. The metric separates test suites that cognitive complexity scores identically at zero, but the study includes no human validation, uses hand-set weights and covers Java only.
+
+\textbf{Halstead's suite} is built from counts of distinct operators ($n_1$) and operands ($n_2$) and their totals ($N_1$, $N_2$). With vocabulary $n = n_1 + n_2$ and length $N = N_1 + N_2$:
+\begin{align}
+  V &= N \log_2 n, &
+  D &= \frac{n_1}{2}\cdot\frac{N_2}{n_2}, &
+  E &= D \cdot V,
+\end{align}
+where $V$ is volume, $D$ difficulty and $E$ effort. Estimates of delivered bugs ($B = E^{2/3}/3000$) and implementation time ($T = E/18$ seconds) are also defined but are considered unreliable. Operator and operand rules differ between tools and languages, and volume is close to a pure size measure~\cite{ardito2020}.
+
+\medskip\noindent\textbf{Coupling, Cohesion and Inheritance Metrics}\par\nobreak\smallskip
+
+Chidamber and Kemerer~\cite{chidamber1994} proposed six object-oriented design metrics, justified theoretically rather than empirically (Table~\ref{tab:ck}). They remain the most widely implemented suite in metric tools~\cite{ardito2020}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The Chidamber and Kemerer metrics suite~\cite{chidamber1994}.}
+  \label{tab:ck}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{1.3cm}YYY@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Definition} & \textbf{Interpretation of high values} & \textbf{Known limitation} \\
+    \midrule
+    WMC  & Sum of the complexities of all methods of a class & Large class with much logic; costly to develop, test and maintain & Method complexity left undefined, so results are tool-dependent \\
+    DIT  & Length of the longest path from the class to the root of the hierarchy & More inherited behavior, harder to predict; more reuse & Tools disagree on counting root classes \\
+    NOC  & Number of direct subclasses & Widely reused parent; changes ripple to all children & Most classes score 0 \\
+    CBO  & Number of other classes a class is coupled to (via methods or attributes) & Fragile, hard to reuse, needs more testing & Counts classes, not coupling strength \\
+    RFC  & Own methods plus the methods they call directly & More code can be triggered; harder to test and debug & One level of calls only; approximate under static analysis \\
+    LCOM & Method pairs sharing no attribute ($P$) minus pairs sharing at least one ($Q$), floored at 0 & Methods form unrelated groups; the class may do several jobs & Flooring at 0 gives very different classes the same score \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Other coupling metrics appear in the later literature. \textbf{Efferent coupling (CE)} is the number of distinct other types a class uses~\cite{ardito2020}. \textbf{Fan-Out (FO)} is the total number of external methods called by a method~\cite{mashhadi2022}. \textbf{NII} and \textbf{NOI} count the method calls a class receives from, and makes to, other classes, which gives coupling a direction~\cite{dimaridou2017}. Inheritance is further described by the number of ancestors (\textbf{NOA}) and descendants (\textbf{NOD})~\cite{dimaridou2017}.
+
+\medskip\noindent\textbf{Documentation and Readability Metrics}\par\nobreak\smallskip
+
+Dimaridou et al.~\cite{dimaridou2017} include \textbf{comment density (CD/TCD)}, the ratio of comment lines to comment plus logical code lines, and \textbf{documentation lines of code (DLOC/TCLOC)}, i.e., Javadoc-style documentation. Mashhadi et al.~\cite{mashhadi2022} evaluate a \textbf{readability score (R)} between 0 and 1 that estimates readability from layout, naming and inline structure.
+
+\medskip\noindent\textbf{Composite Maintainability Metrics}\par\nobreak\smallskip
+
+The \textbf{Maintainability Index (MI)} combines Halstead volume ($HV$), cyclomatic complexity and LOC into one score:
+\begin{equation}
+  \mathrm{MI} = 171 - 5.2\ln(HV) - 0.23\,CC - 16.2\ln(LOC),
+\end{equation}
+with $HV$, $CC$ and $LOC$ averaged per module. In the original scale, values above 85 are considered easily maintainable and values below 65 difficult to maintain~\cite{ardito2020}. Microsoft rescales the index to 0--100 and uses conservative bands (below 10 red, 10--19 yellow, 20 and above green)~\cite{borg2024}. Its validity is disputed: it is built from metrics considered unsuited to the task, and its result is not intuitive~\cite{ardito2020}.
+
+Industrial tools offer alternatives. \textbf{CodeScene Code Health} is a score from 1 to 10 derived from 25 code smells (for Java), intended to reflect how hard code is for a developer to understand~\cite{borg2024}. \textbf{SonarQube's technical debt time} estimates the minutes needed to fix all rule violations~\cite{borg2024}. A machine-learning approach by Schnappinger et al., replicated by Bertrand et al.~\cite{bertrand2023}, predicts expert maintainability ratings from 33 ordinary static metrics per Java class; it is a learned combination of existing metrics rather than a new metric, and it gives no indication of what to fix~\cite{borg2024}.
+
+\medskip\noindent\textbf{Tool Support}\par\nobreak\smallskip
+
+Ardito et al.~\cite{ardito2020} survey the tools that compute these metrics. SciTools Understand is a commercial tool that covers most popular metrics for many languages. Visual Studio code metrics (commercial) cover MI, CC, DIT, class coupling and LOC. CKJM (open source, Java bytecode) and MetricsReloaded (open-source IntelliJ plugin) implement the Chidamber and Kemerer suite, and the Halstead Metrics Tool (open source, C/C++ and Java) covers Halstead only. Up to five tools are needed to cover all popular metrics for Java and the C family, and not with open-source tools alone.
+
+% ------------------------------------------------------------------
+\subsubsection{Empirical Evidence on Static Metrics}
+\label{sec:empirical}
+
+\medskip\noindent\textbf{Popularity in the Literature}\par\nobreak\smallskip
+
+Table~\ref{tab:popularity} reproduces the mention counts of selected metrics from the systematic review of Ardito et al.~\cite{ardito2020}. The score is lower than the mention count when studies criticized the metric.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Mentions and scores of selected metrics in~\cite{ardito2020}.}
+  \label{tab:popularity}
+  \small
+  \begin{tabularx}{\textwidth}{@{}Ycc@{}}
+    \toprule
+    \textbf{Metric or suite} & \textbf{Total mentions} & \textbf{Score} \\
+    \midrule
+    CC (McCabe)      & 14 & 12 \\
+    LOC              & 14 & 11 \\
+    CLOC             & 6  & 6  \\
+    Halstead's suite & 6+ & 4+ \\
+    MI               & 6  & 4  \\
+    CE               & 3  & 3  \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Popularity is not validity: neither the original CK paper nor the systematic review demonstrates that these metrics predict defects or maintenance effort~\cite{chidamber1994,ardito2020}.
+
+\medskip\noindent\textbf{Defect Prediction versus Severity Estimation}\par\nobreak\smallskip
+
+Mashhadi et al.~\cite{mashhadi2022} studied how well method-level metrics distinguish buggy from clean methods and how well they estimate bug severity (Table~\ref{tab:severity}). Static metrics separate buggy from clean methods significantly ($p \le 0.05$), with LOC, MI, Fan-Out and Halstead effort performing best and proxy indentation and nested block depth worst. For severity, however, the metrics perform poorly. LOC, the best general defect indicator, is the worst for severity, while Halstead difficulty and effort are slightly better than the rest.
+
+The authors explain this by two opposing patterns. Security faults often occur in simple, short methods that handle sensitive tasks such as access control, so they are severe despite low complexity. Boundary faults often occur in complex, nested methods but frequently carry low real-world severity.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Performance of method-level metrics in defect and severity estimation~\cite{mashhadi2022}.}
+  \label{tab:severity}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{2.4cm}YP{2.6cm}P{2.6cm}@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Description} & \textbf{Defect prediction} & \textbf{Severity prediction} \\
+    \midrule
+    LOC          & Lines without comments and blanks      & Excellent & Poor \\
+    McCabe (MA)  & Independent control paths              & Good      & Ineffective \\
+    McClure (ML) & Control variables and comparisons      & Good      & Ineffective \\
+    NBD          & Maximum nesting depth                  & Moderate  & Ineffective \\
+    PI           & Std.\ deviation of indentation         & Weak      & Ineffective \\
+    FO           & External method calls                  & Excellent & Ineffective \\
+    R            & Readability score (0--1)               & Good      & Moderate \\
+    Halstead D/E & Difficulty and effort                  & Excellent & Best relative \\
+    MI           & Maintainability Index                  & Excellent & Ineffective \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\medskip\noindent\textbf{Agreement with Human Experts}\par\nobreak\smallskip
+
+Borg et al.~\cite{borg2024} compared maintainability measures against human expert judgment (Table~\ref{tab:experts}). CodeScene Code Health agreed best with the experts. Strikingly, a single size rule (``maintainable if 275 lines or fewer'') nearly matched it and beat both SonarQube and the Maintainability Index. A replication study found that class size alone nearly matched 33 metrics for a two-class split (AUC 0.95 against 0.97) but was clearly worse for four-level ratings (error 0.35 against 0.27)~\cite{bertrand2023}. Size is therefore a strong baseline for coarse judgments but not for finer ones.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Agreement of each approach with human experts~\cite{borg2024}.}
+  \label{tab:experts}
+  \small
+  \begin{tabularx}{\textwidth}{@{}Ycc@{}}
+    \toprule
+    \textbf{Approach} & \textbf{Accuracy} & \textbf{F$_{0.5}$} \\
+    \midrule
+    CodeScene Code Health           & 0.93 & 0.87 \\
+    ML on 33 static metrics         & 0.92 & 0.82 \\
+    Lines of code ($\le 275$)       & 0.91 & 0.83 \\
+    SonarQube TD time               & 0.86 & 0.68 \\
+    Microsoft Maintainability Index & 0.84 & 0.62 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsubsection{Dynamic Code Metrics}
+\label{sec:dynamic-metrics}
+
+Dynamic metrics are gathered while the program runs, under a test suite or a profiling scenario. Dufour et al.~\cite{dufour2002} replace vague labels such as ``memory-intensive'' with precise, unambiguous, robust and machine-independent metrics, validated on the SPECjvm98 benchmarks with a JVMPI-based tool. They define three reporting styles: a \textbf{value} (a single number), a \textbf{percentile} (the smallest fraction of elements that accounts for a fixed share, such as 90\%, of a quantity) and a \textbf{bin} (a distribution over discrete categories). Metrics fall into five behavioral categories (Table~\ref{tab:dynamic}).
+
+{\small
+\begin{longtable}{@{}P{4.6cm}P{9.4cm}@{}}
+  \caption{Dynamic metrics defined by Dufour et al.~\cite{dufour2002}.}
+  \label{tab:dynamic} \\
+  \toprule
+  \textbf{Metric} & \textbf{Definition} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Metric} & \textbf{Definition} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \multicolumn{2}{@{}l}{\textbf{Size and structure}} \\
+  \texttt{size.load} & Bytecode instructions loaded with classes (standard libraries excluded); dynamic analogue of executable size. \\
+  \texttt{size.run} & Bytecode instructions executed at least once; excludes dead code and is the authors' preferred size metric. \\
+  \texttt{size.hot} & Fewest instructions, ranked by execution frequency, that account for 90\% of all executions (the ``hot core''). \\
+  \texttt{controlDensity} & Control-flow bytecodes touched divided by total bytecodes touched; higher means more complex control structure. \\
+  \addlinespace
+  \multicolumn{2}{@{}l}{\textbf{Data structures and polymorphism}} \\
+  \texttt{arrayDensity} & Array accesses per 1000 bytecodes; above 100 marks an array-intensive program. \\
+  \texttt{pointerDensity} & Object-reference loads per 1000 bytecodes; above 100 marks a pointer-intensive program. \\
+  \texttt{receiverArity} & Share of executed call sites with 1, 2 or $\ge 3$ distinct runtime receiver types (bin metric). \\
+  \texttt{receiverCache\-MissRate} & Share of calls whose receiver type differs from the previous call at that site (miss rate of an idealized inline cache). \\
+  \addlinespace
+  \multicolumn{2}{@{}l}{\textbf{Memory and concurrency}} \\
+  \texttt{byteAllocationDensity} & Bytes allocated per 1000 instructions executed. \\
+  \texttt{allocatedBytes\-Hotspot} & Smallest fraction of allocation sites accounting for 90\% of the bytes allocated. \\
+  \texttt{objectLifetime} & Share of objects per lifetime bin, measured in garbage-collection intervals. \\
+  \texttt{lockDensity} & Lock (\texttt{monitorenter}) operations per 1000 bytecodes; above 10 marks a lock-intensive program. \\
+  \texttt{threadDensity} & Peak number of simultaneously active or runnable threads. \\
+\end{longtable}
+}
+
+Beyond these, the literature uses \textbf{test coverage}, the percentage of source statements executed by a test run, and \textbf{runtime coupling}, the interaction frequency between modules observed during execution. Coverage is a weak standalone quality indicator but reveals code that is never tested, while runtime coupling captures dependencies that static parsers miss.
+
+Cornelissen et al.~\cite{cornelissen2009} survey how dynamic analysis supports program comprehension. Three kinds of information recur: the \textbf{execution trace footprint}, which identifies the subprograms actually invoked in a scenario and thereby removes dead-code distortion; \textbf{temporal control flow}, the chronological sequence of activations and concurrency events, which exposes hot spots and contention; and \textbf{polymorphic resolution}, the concrete receiver types seen at run time, which reveals coupling that static parsers cannot resolve.
+
+% ------------------------------------------------------------------
+\subsubsection{Repository-History Metrics}
+\label{sec:repo}
+
+Repository metrics are computed from the version-control history. The main ones are \textbf{change frequency}, \textbf{code churn} (lines added and deleted over time), \textbf{change coupling} (files that repeatedly change in the same commit) and \textbf{ownership} (how many authors contribute to a file and how concentrated their share is).
+
+Tornhill~\cite{tornhill2018} argues that static analysis treats all code as equally important and therefore cannot show where improvement pays off. CodeScene instead ranks files by combining change frequency and author count with code properties, and uses indentation-based complexity to track a file's complexity trend over its history. Its X-Ray analysis repeats the ranking on the functions inside a top-ranked file, reporting each function's change frequency, lines of code and cyclomatic complexity. In a Linux case study it narrowed a 12{,}500-line file (\texttt{intel\_display.c}) down to a single 238-line function.
+
+% TODO (verify): the two claims below are stated in the team's consolidated report
+% without a specific source; check the cited papers before submission.
+History-based measures have been reported to outperform structural code metrics for predicting defect density and merge conflicts. Raw lines changed is a weak predictor, but \textbf{relative} code churn (lines changed relative to file size) identified fault-prone files with 89\% accuracy in an industrial study at Microsoft~\cite{nagappan2005}. Most static metrics also lose predictive validity once file size is statistically controlled, which is why LOC is commonly used as a normalizer. Change coupling exposes architectural links that static dependency parsers miss.
+
+% ==================================================================
+\subsection{Code Analysis Techniques}
+\label{sec:techniques}
+
+Beyond metrics, De Silva et al.~\cite{desilva2023} compare the main automated techniques of static and dynamic analysis.
+
+\medskip\noindent\textbf{Static Techniques}\par\nobreak\smallskip
+
+Static techniques inspect the code without executing it. \textbf{Syntax analysis} parses code against the language grammar to catch malformed structures and build the AST. \textbf{Data-flow analysis} tracks assignments and uses along control paths to find, for example, uninitialized variables or null dereferences. \textbf{Control-flow analysis} examines the execution graph to find unreachable code and infinite loops. \textbf{Abstract interpretation} builds mathematical over-approximations to prove the absence of errors such as division by zero or out-of-bounds access. \textbf{Pattern matching} scans code against rule sets for known vulnerabilities (static application security testing). Pattern-matching rules are reported to predict real bugs poorly.
+
+\medskip\noindent\textbf{Dynamic Techniques}\par\nobreak\smallskip
+
+Dynamic techniques observe execution. \textbf{Code profiling} measures CPU use, memory footprint and call durations to find bottlenecks. \textbf{Memory debugging} tracks allocations to find leaks, invalid pointers and buffer overflows. \textbf{Fuzz testing} feeds random or malformed inputs to provoke crashes. \textbf{Taint analysis} follows untrusted input from sources to critical sinks. \textbf{Dynamic symbolic execution} derives concrete inputs along execution paths with a constraint solver to reach hard-to-hit branches. \textbf{Code coverage analysis} measures which lines or branches the tests execute. \textbf{Assertion checking} evaluates invariants embedded in the code at run time.
+
+Table~\ref{tab:static-vs-dynamic} summarizes how the two families trade off.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Static versus dynamic analysis~\cite{desilva2023}.}
+  \label{tab:static-vs-dynamic}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{2.4cm}YY@{}}
+    \toprule
+    \textbf{Factor} & \textbf{Static analysis} & \textbf{Dynamic analysis} \\
+    \midrule
+    Timing         & On source or bytecode, without running it         & During execution, under test runs \\
+    Issues found   & Syntax errors, dead code, code smells, bad practices & Memory leaks, race conditions, crashes, bottlenecks \\
+    Coverage       & 100\% of the codebase                             & Only paths exercised by test inputs \\
+    Feedback cycle & Immediate (IDE or pre-commit)                     & Needs compilation and a test run \\
+    Overhead       & Low CPU and memory                                & High runtime overhead \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+For detecting concurrent edits, Maddila et al.~\cite{maddila2022} describe ConE, which flags active pull requests that edit the same files and runs in under four seconds, making it a cheap baseline. More precise approaches, such as semantic interference checks based on program slicing (about 18 seconds per unit) and speculative merging of teammates' branches in a background build, are accurate but too costly to run on every branch pair.
+
+\medskip\noindent\textbf{Proactive Conflict Awareness}\label{sec:conflict}\par\nobreak\smallskip
+Several research systems warn developers about conflicting changes before these are merged. Palantir~\cite{palantir} raises awareness across developers' workspaces by showing which artifacts others are changing and how large those changes are. Crystal~\cite{crystal} and WeCode~\cite{wecode} take a more active approach: they merge developers' changes speculatively in the background and build and test the result, so that textual, build and test conflicts are reported early. Cassandra~\cite{cassandra} addresses the problem at the planning level, proposing an order of tasks that minimizes the expected conflicts. Section~\ref{sec:positioning} positions our proposed system relative to these systems.
+% ------------------------------------------------------------------
+\subsection{Code Metrics in AI-Assisted Software Engineering}
+\label{sec:ai-metrics}
+
+The metrics reviewed so far were designed for human-written procedural and object-oriented code. Large language models (LLMs) and agentic coding workflows now generate a growing share of code, and recent empirical studies show that this changes both how code evolves and how well classical metrics describe it~\cite{matias2026,gurgul2026,molison2025,becha2026,takerngsaksiri2025,xu2025}. This section reviews the effect of LLM code generation on software engineering (Section~\ref{sec:ai-impact}), which classical metrics remain relevant (Section~\ref{sec:ai-relevance}), the new metrics proposed for AI-assisted workflows (Section~\ref{sec:ai-novel}), complexity as perceived by a model (Section~\ref{sec:lmcc}), whether LLMs themselves perform static analysis (Section~\ref{sec:llm-sa}) and other findings (Section~\ref{sec:ai-other}).
+
+\subsubsection{Impact of LLM Code Generation on Software Engineering}
+\label{sec:ai-impact}
+
+Generative AI has changed development velocity, maintenance patterns and code evolvability. Developers increasingly act as auditors of automated generation rather than writing code line by line. Studies report a dual outcome: localized tasks finish faster, but long-term codebase health faces new structural risks~\cite{matias2026,gurgul2026}.
+
+% TODO (verify): the reports list their references without mapping each
+% claim to a paper; the attributions below are the most likely sources.
+\begin{itemize}[nosep]
+  \item \textbf{Code churn and duplication.} Heavily AI-assisted codebases show faster churn, i.e., a higher ratio of added and deleted lines relative to modified lines, and more replacement of code rather than surgical refactoring~\cite{harding2024}.
+  \item \textbf{Maintainability decay.} AI additions often lack architectural cohesion, leading to local code smells, implicit coupling and growing technical debt over successive release cycles~\cite{matias2026,molison2025}.
+  \item \textbf{Defect and security profiles.} AI-generated functions are shorter and simpler than human-written ones, but more vulnerable: in a study of about 507k functions, 3\% of human-written Java samples were vulnerable against 6.1--19.6\% for three LLMs~\cite{cotroneo2025}. Edge-case vulnerabilities, improper error handling and security flaws are more frequent than in peer-reviewed human code.
+  \item \textbf{Prompting does not fix security.} Across 200 tasks, five LLMs and four languages, no prompt style significantly reduced the share of vulnerable tasks (1.5--9.5\%) or the vulnerabilities per line. Security-heavy prompts added 16--22\% more code~\cite{kharma2026}.
+  \item \textbf{Regression drift.} Coding agents often break existing behavior when extending a codebase over successive iterations~\cite{chen2026}.
+\end{itemize}
+
+The standard remedies are static quality gates in CI/CD, regression suites that must pass before a pull request is merged, repository-aware (retrieval-augmented) context for generation, human review of architecture, and complexity-guided feedback loops during generation~\cite{matias2026,sepidband2025}. Table~\ref{tab:ai-metric-change} summarizes how common metrics change for AI-generated code.
+
+\begin{table}[htbp]
+  \centering
+  \caption{How metrics change for AI-generated code compared with human-written code~\cite{cotroneo2025,kharma2026,molison2025}.}
+  \label{tab:ai-metric-change}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{4.0cm}YP{1.6cm}@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Change} & \textbf{Effect} \\
+    \midrule
+    Lines per function            & Lower ($-6.75$); may mean shallow logic                  & Better \\
+    Cyclomatic complexity         & Lower ($-1.66$); may hide missing edge cases             & Better \\
+    Tokens per function           & Lower ($-64$); cheaper to read                           & Better \\
+    Vocabulary (unique tokens)    & Lower; more repetitive, template-like code               & Mixed \\
+    Lint defects                  & Depends on the model; one rule skews totals              & Mixed \\
+    Security vulnerabilities      & Higher: Java 3\% (human) vs.\ 6.1--19.6\% (AI)           & Worse \\
+    Code size under security prompts & 16--22\% more code, no security gain                  & Worse \\
+    Vulnerabilities per line      & No significant change across prompts                     & Neutral \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Relevance of Classical Metrics to AI-Generated Code}
+\label{sec:ai-relevance}
+
+Classical metrics remain valid for catching explicit errors, but their reliability as proxies for maintainability and code health drops for AI-generated code. Four findings stand out.
+
+\paragraph{Relative code churn.}
+Relative code churn is the most reliable legacy metric. It captures post-commit decay: elevated churn (added and deleted lines relative to modified lines within 14--30 days of landing) signals a shift from surgical refactoring to wholesale regeneration~\cite{harding2024}. Because agent rewrites inflate raw churn, it must be normalized by size.
+
+\paragraph{Cyclomatic complexity.}
+Cyclomatic complexity is deceptively low for AI code, because LLMs spread logic across shallow, linear blocks, masking architectural debt and structural bloat. When code length is controlled through partial correlation, $V(G)$ loses all statistically significant association with LLM task performance~\cite{xie2026}, and it shows no difference between AI and human code on real tasks.
+
+\paragraph{Halstead metrics and the Maintainability Index.}
+These metrics are distorted by non-human naming and repetitive LLM idioms; the correlations seen in raw samples collapse once length effects are removed~\cite{xie2026}. Neither MI nor cognitive complexity shows stable partial correlations with LLM success across program repair, code translation and execution reasoning. Cognitive complexity, however, has been validated against human comprehension time and perceived difficulty~\cite{munozbaron2020}, so it remains useful as a measure of reviewer load.
+
+\paragraph{Static rule compliance.}
+Static rule compliance (SonarQube rules, ISO/IEC 5055) remains valid for deterministic syntax and security bugs, but high compliance is misleading: models pass static checks while embedding logic errors or obsolete APIs, and lint totals swing with the model and with single rules~\cite{molison2025}.
+
+Table~\ref{tab:ai-relevance} rates the relevance of each metric family in AI-assisted development. Entries marked ``inference'' are the authors' reasoning rather than a measured result.
+
+{\small
+\begin{longtable}{@{}P{3.4cm}P{8.0cm}P{1.8cm}@{}}
+  \caption{Relevance of metrics in AI-assisted development.}
+  \label{tab:ai-relevance} \\
+  \toprule
+  \textbf{Metric} & \textbf{Evidence and role} & \textbf{Relevance} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Metric} & \textbf{Evidence and role} & \textbf{Relevance} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Change coupling, fan-out & How many files an agent or reviewer must load and edit; reveals links static analysis misses & High \\
+  Size (LOC, tokens per file) & Explains much of what other metrics measure; direct context cost; AI adds more code & High \\
+  Relative code churn & Captures post-commit decay and a shift from refactoring to wholesale regeneration; normalize by size, since agent rewrites inflate it & High \\
+  Security findings & AI adds more severe weaknesses and prompting does not remove them & High \\
+  Duplication & Rising copy/paste in AI-assisted code; every copy must be found and updated (inference) & High \\
+  Test coverage, regression suites & The check that runs on every agent change; basis of ZRR and EvoScore (Table~\ref{tab:ai-novel}) (inference) & High \\
+  Cognitive complexity & Validated against human comprehension time and perceived difficulty, so relevant for reviewer load; no stable link to LLM task success once length is controlled & Medium \\
+  Ownership, bus factor & Who reviewed and approved the code matters more than who wrote it & Redefine \\
+  Cyclomatic complexity & Deceptively low for AI code, which spreads logic across shallow blocks; loses its link to LLM performance after length control; no AI vs.\ human difference on real tasks & Low \\
+  Halstead metrics, Maintainability Index & Distorted by repetitive LLM idioms and naming; correlations collapse once length is removed & Low \\
+  Static rule compliance (SonarQube, ISO/IEC 5055) & Valid for deterministic syntax and security bugs, but models pass checks while embedding logic errors or obsolete APIs; lint totals swing by model and single rules & Low \\
+  Naming, comments, vocabulary & Agents produce these cheaply & Low \\
+\end{longtable}
+}
+
+\subsubsection{Novel Metrics for AI-Assisted Workflows}
+\label{sec:ai-novel}
+
+Several metrics have been proposed specifically for AI-generated code and coding agents (Table~\ref{tab:ai-novel}). \textbf{EvoScore} and the \textbf{Zero-Regression Rate (ZRR)} evaluate agents over successive changes to a codebase under continuous integration~\cite{chen2026}. \textbf{PreMaQ} predicts the quality of code before it is generated, from the model's prefill activations~\cite{wakamatsu2026}. The \textbf{Error-Masking Index} targets a typical AI shortcut: suppressing exceptions instead of handling them. \textbf{LM-CC} measures complexity as the model perceives it and is described in Section~\ref{sec:lmcc}~\cite{xie2026}.
+
+% TODO (verify): the source report gives no paper for ZRR and the
+% Error-Masking Index; confirm their origin before submission.
+\begin{table}[htbp]
+  \centering
+  \caption{Novel metrics introduced for evaluating AI-generated codebases.}
+  \label{tab:ai-novel}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{2.6cm}YP{3.6cm}@{}}
+    \toprule
+    \textbf{Metric} & \textbf{Definition} & \textbf{Target} \\
+    \midrule
+    EvoScore & Task completion ($\Delta\mathrm{Pass}$) penalized by regression drift ($\Delta\mathrm{Fail}$ of existing tests) over successive iterations & Agentic evolvability and maintenance \\
+    Zero-Regression Rate (ZRR) & Share of AI pull requests that meet their target without failing existing regression suites & CI safety \\
+    PreMaQ & Uses LLM prefill-layer activations before generation to forecast the Maintainability Index and code-smell scores & Pre-generation quality prediction \\
+    Error-Masking Index & Frequency of stubbed catch blocks, empty fallbacks and safe-navigation operators added to bypass exceptions & AI expediency and structural debt \\
+    LM-CC & Entropy-guided semantic decomposition scoring compositional depth and horizontal branching & Model-aware complexity and performance prediction \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Code Complexity from the Model's Perspective: LM-CC}
+\label{sec:lmcc}
+
+Classical complexity metrics measure how hard code is for humans. Xie et al.~\cite{xie2026} ask how hard code is for LLMs, which read code as a sequence of tokens rather than as control flow. They tested cyclomatic complexity, cognitive complexity, Halstead complexity and the Maintainability Index against the performance of an LLM (DeepSeek-V3) on three tasks: fixing bugs, translating Python to C, and predicting a program's output. At first the classical metrics seemed to predict when the model would struggle. But longer code is both harder and scores higher on these metrics, so the authors compared programs of similar length. Most metrics then stopped predicting LLM success: they had mainly been measuring code length, not real complexity. This agrees with the human-expert result of Section~\ref{sec:empirical}, where a simple LOC rule nearly matched the best tools~\cite{borg2024}.
+
+\textbf{LM-CC} is computed in three steps:
+\begin{enumerate}[nosep]
+  \item A small code model reads the code and, at each token, measures its uncertainty about the next token (its entropy). High uncertainty marks a confusing spot for the model.
+  \item The code is cut into pieces at those confusing spots and at the ends of blocks (loops, conditionals and functions). The pieces form a tree, with nested pieces as children.
+  \item Each piece $v$ gets its number of sub-pieces (branching), $b(v)$, and its depth in the tree, $d(v)$, which are combined as
+  \begin{equation}
+    \mathrm{LM\text{-}CC} = \alpha\cdot\mathrm{TotalBranch}
+      + (1-\alpha)\cdot\mathrm{TotalCompLevel}
+      = \sum_{v\in V}\bigl[\alpha\, b(v) + (1-\alpha)\, d(v)\bigr],
+  \end{equation}
+  where $V$ is the set of all pieces. The paper uses $\alpha = 0.8$, so branching counts four times more than depth.
+\end{enumerate}
+
+The main evidence is causal rather than correlational. An LLM rewrote programs to be clearer without changing their behavior or adding or removing branches. When a rewrite lowered LM-CC while cyclomatic complexity stayed unchanged, the LLM performed better; bug fixing, for example, rose from 13.4\% to 16.2\% success. This result rests on only 58 to 99 programs per task.
+
+LM-CC has three limitations. It was tested only against LLM performance, never against human understanding. It is not a classical static metric: it needs a language model to compute, and the score depends on the model used (the paper tested four). It is also much slower, at about 0.02 to 0.7 seconds per program against 0.1 to 0.9 milliseconds for cyclomatic complexity.
+
+\subsubsection{Do Code LLMs Perform Static Analysis?}
+\label{sec:llm-sa}
+
+Su and McMillan~\cite{su2026} examine whether LLMs perform static analysis when handling code.
+\begin{itemize}[nosep]
+  \item \textbf{Syntax trees are the easy case.} One example in the prompt improved AST generation considerably, more for Java than for C/C++, and fine-tuning helped most here.
+  \item \textbf{Call graphs and data flow are the hard cases.} Models did poorly, and neither examples nor ``think step by step'' prompts made a meaningful difference. Fine-tuning helped only partly: CodeLlama reached 91\% overlap on Java call graphs but got only 22\% of whole graphs exactly right, and C/C++ stayed weak.
+  \item \textbf{Java versus C/C++.} Models did better on Java than on C/C++ throughout.
+  \item \textbf{Training does not transfer either way.} Training on static analysis mostly did not improve code generation, summarization or translation (with small exceptions; data-flow training raised Java generation BLEU from 31.4 to 34.2), and where it helped, it improved syntax rather than correctness. Training on coding tasks did not improve static analysis at all.
+\end{itemize}
+LLMs therefore do not solve code tasks by performing static analysis as humans do; the authors suggest that they learn the form of code rather than its meaning.
+
+\subsubsection{Other Findings}
+\label{sec:ai-other}
+
+\begin{itemize}[nosep]
+  \item \textbf{Syntactic versus semantic divergence.} Static analysis tools lack domain-level semantic understanding, leaving a gap between structural validity and functional intent.
+  \item \textbf{Model-aware code simplification.} Semantics-preserving AST rewrites that reduce model-perceived complexity improve LLM task performance without changing traditional control-flow metrics; lowering structural entropy before code is given to an LLM reduces task failure rates~\cite{xie2026}.
+  \item \textbf{Shapley-value metric attribution.} Instead of fixed heuristic weights, Shapley values from cooperative game theory can quantify each complexity metric's contribution to model performance, identifying the key metrics for each codebase~\cite{xie2026}.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\subsection{Summary and Implications for CodeSkyline}
+\label{sec:metrics-summary}
+
+The reviewed literature supports six conclusions.
+
+\begin{enumerate}[nosep]
+  \item \textbf{Size dominates.} Many static metrics (cyclomatic complexity, Halstead volume, fan-out) predict the presence of faults but lose power once LOC is controlled, and a simple LOC threshold nearly matches sophisticated maintainability scores against human experts~\cite{borg2024}.
+  \item \textbf{Static metrics cannot rank severity.} They separate buggy from clean code but fail to estimate how severe a bug is~\cite{mashhadi2022}.
+  \item \textbf{Composite scores are questionable.} The Maintainability Index is built from metrics that already overlap, and its validity is doubted~\cite{ardito2020}; Code Health, built from named smells, agrees better with experts~\cite{borg2024}.
+  \item \textbf{Dynamic analysis fills static blind spots.} Dead code, dynamic dispatch, lock contention and allocation hot spots are visible only at run time~\cite{dufour2002,cornelissen2009}.
+  \item \textbf{History adds the missing priority signal.} Combining change history with code properties shows where effort pays off~\cite{tornhill2018}.
+  \item \textbf{AI-generated code weakens per-function metrics further.} Cyclomatic complexity, Halstead measures and the Maintainability Index rate AI-generated code as equal or better, and once length is controlled they say little about LLM task success~\cite{xie2026}. Security findings, size-normalized churn and coupling hold up better, and regression-aware metrics such as ZRR and EvoScore evaluate agent changes~\cite{chen2026}.
+\end{enumerate}
+
+Table~\ref{tab:selection} translates these findings into a provisional metric selection for CodeSkyline. The ratings are the team's own assessment, not claims of the cited papers.
+
+{\small
+\begin{longtable}{@{}P{4.6cm}P{2.4cm}P{6.6cm}@{}}
+  \caption{Provisional relevance of the reviewed metrics to CodeSkyline (team assessment).}
+  \label{tab:selection} \\
+  \toprule
+  \textbf{Metric} & \textbf{Relevance} & \textbf{Intended role} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Metric} & \textbf{Relevance} & \textbf{Intended role} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  LOC / LLOC & High & Building footprint; normalizer for other metrics \\
+  Cyclomatic complexity & High & Building height; hotspot analysis (complexity $\times$ change frequency) \\
+  CE, FO & High & Outgoing dependencies per module (district reliance, coupling lines) \\
+  CBO, NII/NOI & Medium--High & Inter-district bridges; directional traffic \\
+  Cognitive complexity, NL & Medium & Understandability; structural anomaly alerts \\
+  LCOM (improved variant) & Medium & One ingredient of God-class detection \\
+  WMC, RFC & Low--Medium & Largely redundant with CC, CBO and LOC \\
+  DIT, NOC, NOA/NOD & Low & Most classes score near the same value \\
+  Halstead suite, MI & Low & Redundant with LOC and CC; show raw CC and LOC instead \\
+  PI, ML, NBD & Low & Fallbacks (e.g., PI for unparsable languages) \\
+  \texttt{size.run}, \texttt{size.hot} & High & Separate live code from dead code; hot core \\
+  \texttt{receiverArity}, \texttt{receiverCache\-MissRate} & High & Coupling and erosion missed by static parsers \\
+  \texttt{lockDensity}, \texttt{threadDensity}, \texttt{allocatedBytesHotspot} & High & Contention and collision candidates \\
+  Relative churn, change coupling & High & Priority signal; hidden dependencies \\
+\end{longtable}
+}
+
+The AI-assisted development literature adds further implications, listed in Table~\ref{tab:ai-implications}. As with Table~\ref{tab:selection}, the ratings are the team's assessment.
+
+{\small
+\begin{longtable}{@{}P{5.2cm}P{6.4cm}P{1.8cm}@{}}
+  \caption{Implications of AI-assisted development for CodeSkyline (team assessment).}
+  \label{tab:ai-implications} \\
+  \toprule
+  \textbf{Implication} & \textbf{Evidence} & \textbf{Relevance} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Implication} & \textbf{Evidence} & \textbf{Relevance} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Keep change history and coupling as the core risk signal, not per-function static metrics & AI code scores better on complexity yet is less secure; classical metrics mostly measure length; AI additions bring implicit coupling & High \\
+  Normalize every count by size & Counts track size while density stays flat; one lint rule skews totals & High \\
+  Treat fast re-churn (code rewritten within weeks of landing) as a regeneration signal and a collision-risk input & Relative churn is the most reliable legacy metric; AI shifts work from refactoring to regeneration & High \\
+  Learn metric weights per repository and explain each warning by each metric's contribution & Shapley values identify the key metrics per codebase instead of fixed weights & High \\
+  Use regression-aware metrics (ZRR) & Novel metrics (Table~\ref{tab:ai-novel}) & High \\
+  Compute call graphs and dependencies with deterministic tools and give the results to the AI engine as evidence to explain, rather than letting it infer them & LLMs do poorly on call graphs and data flow~\cite{su2026} & High \\
+  Base ownership and bus factor on reviews and approvals as well as authorship & With agents writing code, who reviewed it matters more than who wrote it & Medium \\
+  Explain coupling links caused by duplicated code, since copies must change together & Rising copy/paste in AI-assisted code & Medium \\
+  Expose coupling and hotspot data to coding agents as repository context & Repository-aware context is a standard remedy for AI maintainability decay & Medium \\
+  Offer an optional agent-friendliness view based on LM-CC & Simplifying model-perceived complexity improves LLM performance, but the score is model-dependent & Medium \\
+  Estimate agent cost per file from size and coupling & Cleaner code cut agent input tokens by about 7\%; security prompts added 16--22\% code with no benefit & Low \\
+\end{longtable}
+}
+
+Finally, the literature carries an important caution for the project's goal of automatic bug prioritization by severity and traffic impact: since static metrics are poor severity predictors~\cite{mashhadi2022}, severity must come from other signals, such as traffic data from dynamic analysis and release proximity.
+
+% ------------------------------------------------------------------
+\subsection{Dynamic Analysis and Runtime Observability}
+\label{sec:dyn-lit}
+
+This section reviews the research and engineering literature on dynamic analysis, that is, the study of software through observation of its execution, and on the observability infrastructure that makes such observation practical in production. It complements the metric-oriented treatment of dynamic analysis in Section~\ref{sec:dynamic-metrics} and the techniques summarized in Section~\ref{sec:techniques} by asking how runtime behavior is collected, correlated, standardized and visualized.
+
+% ------------------------------------------------------------------
+\subsection{Introduction and Scope}
+\label{sec:dyn-intro}
+
+CodeSkyline is proposed as a SaaS platform that applies Behavioral Code Analysis and a four-dimensional space-time metaphor to present a codebase as a city that grows over time~\cite{team_docs}. Its design rests on three kinds of evidence: the structure of the code, the history of how it changed, and the behavior of the running system. This section reviews the third kind.
+
+The proposal states that the platform must ``ingest Git hooks and telemetry'' without slowing the monitored servers, that it should prioritize defects by their impact on high-traffic modules, and that it should present results through a client-rendered 3D interface~\cite{team_docs}. Each of these statements has a runtime component. Telemetry has to be collected from running services, possibly written in several languages. It has to be transported and stored in a form that analysis tools can consume. It has to be linked back to code entities so that a module's runtime activity can be shown next to its structure. Finally, it has to be visualized in a way that a technical lead can interpret quickly.
+
+\subsubsection{Purpose and Questions}
+\label{sec:dyn-rq}
+
+The review is organized around four questions that follow from the proposal.
+
+\begin{enumerate}[label=\textbf{RQ\arabic*.},leftmargin=*,nosep]
+  \item What can be measured at runtime, and how should such measurements be defined so that they remain meaningful?
+  \item Which techniques collect runtime behavior, and what do they cost in overhead, intrusiveness and engineering effort?
+  \item How is runtime data from distributed, multi-language systems correlated, standardized and moved between tools?
+  \item How has trace data been visualized to support program comprehension, in particular with the city metaphor?
+\end{enumerate}
+
+\subsubsection{Roadmap}
+\label{sec:dyn-roadmap}
+
+Figure~\ref{fig:dyn-pipeline} places the reviewed work along the path that runtime data takes in an observability pipeline, from collection to visualization. Section~\ref{sec:dyn-foundations} establishes what dynamic analysis is and what it measures. Sections~\ref{sec:dyn-collection} and~\ref{sec:dyn-tracing} cover collection at the process, kernel and service level. Section~\ref{sec:dyn-otel} reviews the standard that now connects collectors and tools. Section~\ref{sec:dyn-multilingual} addresses language diversity, and Section~\ref{sec:dyn-viz} reviews city-style trace visualization. Section~\ref{sec:dyn-synthesis} compares and discusses all thirteen works, and Section~\ref{sec:dyn-gapsection} derives the design implications and the gaps that CodeSkyline's dynamic component addresses.
+
+\begin{figure}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\fboxsep}{3pt}
+  \newcommand{\pipebox}[3]{\fbox{\parbox[c][1.5cm][c]{0.155\textwidth}{\centering\textbf{#1}\\[1pt]\scriptsize #2\\[1pt]\S\,\ref{#3}}}}
+  \makebox[\textwidth]{%
+    \pipebox{Measure}{dynamic metrics}{sec:dyn-foundations}\hfill$\rightarrow$\hfill
+    \pipebox{Collect}{binary, kernel}{sec:dyn-collection}\hfill$\rightarrow$\hfill
+    \pipebox{Correlate}{distributed tracing}{sec:dyn-tracing}\hfill$\rightarrow$\hfill
+    \pipebox{Standardize}{OpenTelemetry}{sec:dyn-otel}\hfill$\rightarrow$\hfill
+    \pipebox{Visualize}{city metaphor}{sec:dyn-viz}%
+  }\\[6pt]
+  \fbox{\parbox{0.7\textwidth}{\centering\textbf{Cross languages} (multilingual analysis, \S\,\ref{sec:dyn-multilingual}): affects every stage, in particular collection}}
+  \caption{Path of runtime data through an observability pipeline and the sections of this review that cover each stage. Language diversity (lower box) affects collection and, through it, all later stages.}
+  \label{fig:dyn-pipeline}
+\end{figure}
+
+% ------------------------------------------------------------------
+\subsection{Foundations of Dynamic Analysis}
+\label{sec:dyn-foundations}
+
+\subsubsection{Mapping Observed Behavior to Code}
+\label{sec:dyn-feature}
+
+Program analysis is commonly divided into static analysis, which reasons about code without running it, and dynamic analysis, which observes actual executions (Section~\ref{sec:analysis-types}). The two have complementary weaknesses. Eisenbarth, Koschke and Simon~\cite{eisenbarth2001} state the contrast clearly in the setting of program comprehension. A conservative static analysis must overestimate which control-flow paths may be taken, so the search space for a maintainer grows. A dynamic analysis reports exactly what ran, but only for the particular execution observed, and an execution trace treats the system as a black box that gives no insight into the conditions under which a function was called.
+
+Their contribution is a technique that maps externally visible behavior to code. They define a \emph{feature} as a realized functional requirement that produces an observable result for a user, a \emph{scenario} as a sequence of user inputs that triggers such a result, and a \emph{subprogram} as the lowest-level unit of code, a function or procedure. The process runs as follows. The analyst identifies the relevant features and chooses scenarios that exercise them. A profiler records which subprograms each scenario executes. These observations are arranged in a relation table that links scenarios to subprograms. The authors then apply formal concept analysis to the table. Concept analysis finds maximal groups of scenarios and subprograms that share relations, which reveals which subprograms are needed by every feature, which are specific to one feature, and which dependencies exist between features. In a final step, static dependency analyses such as strongly connected components, dominance analysis and program slicing narrow the executed subprograms down to self-contained, understandable components.
+
+The technique is demonstrated on two web browsers, Mosaic and Chimera, using scenarios such as browsing and history navigation. The authors are open about its limits. It suits functional features that map to components, but non-functional features and purely internal ones, such as a garbage collector, do not map easily. Choosing scenarios may require some knowledge of the system, and where timing matters, behavior may differ between runs.
+
+For CodeSkyline, the paper provides a conceptual template. The platform also needs to relate observed behavior to code units, and the scenario-to-subprogram relation table is a simple model of that mapping. The paper also shows why a pure runtime view is insufficient: runtime evidence locates the code of interest quickly, but structural analysis is needed to delimit it.
+
+\subsubsection{Requirements for Dynamic Metrics}
+\label{sec:dyn-metric-reqs}
+
+Where Eisenbarth et al. ask which code implements a behavior, Dufour, Driesen, Hendren and Verbrugge~\cite{dufour2002} ask how to quantify behavior. The metric families and definitions of the report are catalogued in Section~\ref{sec:dynamic-metrics} (Table~\ref{tab:dynamic}); this subsection concentrates on what makes a runtime metric good and on the architecture used to compute it. Their report is aimed at compiler and runtime-system developers, but its discussion applies to any measurement-driven tool. They observe that many published benchmark descriptions rely on static measurements such as lines of code or number of methods, probably because those are easy to compute, and argue that such numbers say little about how a program behaves when it runs.
+
+The authors set four requirements for a dynamic metric.
+
+\begin{itemize}[nosep]
+  \item \textbf{Unambiguous.} The definition must leave no room for interpretation. Lines of code is the cautionary example: without further specification it is unclear whether comments or blank lines count.
+  \item \textbf{Dynamic.} The metric must reflect only what is actually executed, so that adding dead code does not change it.
+  \item \textbf{Robust.} A small change in the program input should produce a correspondingly small change in the metric. Total instructions executed fails this test, since a sorting routine executes far more instructions when the input doubles, whereas the number of distinct instructions executed is robust.
+  \item \textbf{Machine-independent.} The metric should not depend on the platform. The authors prefer, for example, objects allocated per thousand executed bytecodes over objects allocated per second.
+\end{itemize}
+
+To compute the metrics the authors built \emph{*J}, a tool with two parts: a Java agent based on the JVM Profiler Interface (JVMPI) produces an event trace, and a separate backend consumes the trace and computes the metrics. The design is explicitly offline: because performance was not the main objective, the authors accepted traces of several gigabytes for the SPEC benchmark runs at their largest input size. They also report a limitation of the interface used, namely that the state of the execution stack cannot be obtained without simulating the entire execution, which would be too costly.
+
+% TODO (verify): the supplied chapter calls the tool "DynaMetricO"; the
+% Dufour et al. report is generally associated with the *J tool. Check the tool's
+% name against the report and keep whichever name the report uses.
+
+Three lessons carry over to CodeSkyline. First, a dashboard of runtime indicators needs precise definitions, or its numbers cannot be compared across projects or releases. Second, the percentile form suits the proposal's aim of finding hot spots, because it expresses concentration, which is what a ``busy district'' on a city map depicts. Third, the offline, trace-to-metrics architecture shows the cost of collecting complete traces. Later work in this section exists largely to reduce that cost.
+
+% ------------------------------------------------------------------
+\subsection{Techniques for Collecting Runtime Behavior}
+\label{sec:dyn-collection}
+
+Collection techniques differ in where they sit in the software stack, which determines what they can see, what they cost, and how much of the monitored system must change. The two papers in this subsection lie near opposite ends of that design space.
+
+\subsubsection{Dynamic Binary Instrumentation: Valgrind}
+\label{sec:dyn-valgrind}
+
+Nethercote and Seward~\cite{nethercote2007} describe Valgrind, a dynamic binary instrumentation (DBI) framework built for heavyweight analysis tools. It adds analysis code to a program's machine code while it runs, with no recompiling and with coverage of all user-mode code, libraries included. Its distinguishing capability is support for \emph{shadow values}, where a tool keeps a descriptive value for every register and memory value of the client program; Memcheck, which tracks undefined values, is the best-known example. Valgrind translates each block of client code into an intermediate representation, lets the tool instrument it, and caches the re-generated machine code. The price is performance: shadow-value tools typically slow programs down by a factor of ten to one hundred or more, and thread execution is serialized.
+
+For CodeSkyline, Valgrind is a reference point rather than a candidate component. It shows what deep, per-value insight requires, and why slow-downs of this magnitude contradict the proposal's requirement to observe servers without slowing them.
+
+\subsubsection{Kernel-Level Tracing with eBPF: GAPP}
+\label{sec:dyn-gapp}
+
+GAPP by Nair and Field~\cite{nair2020} sits at the opposite end. It profiles serialization bottlenecks in parallel Linux applications, that is, places where threads wait because of load imbalance or contention. Instead of instrumenting the application, it attaches eBPF probes to kernel tracepoints and traces context switches. It weights each thread time slice by the degree of parallelism during that slice, so threads that limit parallelism rank highest, and a sampling profiler then collects stacks that point to the responsible source lines. Analysis happens at run time, which avoids large trace files. On Parsec 3.0, MySQL and Nektar++ it confirmed known bottlenecks and exposed unreported ones, with an average overhead of about 4\% and a maximum of about 13\%.
+
+Both tools observe unmodified programs, but Valgrind sees every value and pays with large slow-downs, whereas GAPP sees only scheduling events and pays a few per cent. The second profile is closer to what CodeSkyline can accept; its limitation is that kernel-level data describes threads and processes, not business-level operations, and must be joined with other data to be read at the level of modules and requests.
+
+\subsubsection{Discussion: Choosing a Collection Layer}
+\label{sec:dyn-layer-choice}
+
+Taken together, Sections~\ref{sec:dyn-foundations} and~\ref{sec:dyn-collection} suggest a rule of thumb: the deeper a technique reaches into program state, the more it costs and the more it perturbs the monitored system. Table~\ref{tab:dyn-layers} summarizes the layers encountered so far.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Collection layers in the reviewed papers (overhead figures are those reported by the respective authors, in their own settings).}
+  \label{tab:dyn-layers}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{3.0cm}P{3.3cm}P{2.6cm}Y@{}}
+    \toprule
+    \textbf{Work} & \textbf{Layer} & \textbf{Source change needed} & \textbf{Reported cost} \\
+    \midrule
+    Dufour et al.~\cite{dufour2002} & Virtual machine profiling interface & No & Offline; traces of several GB for large benchmark runs \\
+    Valgrind~\cite{nethercote2007} & Machine code, in-process & No (no recompilation) & Typically 10--100$\times$ slow-down for shadow-value tools \\
+    GAPP~\cite{nair2020} & Kernel scheduling events & No & About 4\% on average, about 13\% at most \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Distributed Tracing}
+\label{sec:dyn-tracing}
+
+The techniques above observe a single program or machine, whereas modern services handle one user request across many processes and hosts. Distributed tracing ties together the work done on behalf of a single request. The two papers here represent two generations of the idea, one based on instrumented libraries and one based on the kernel.
+
+\subsubsection{Dapper}
+\label{sec:dyn-dapper}
+
+Dapper is the tracing infrastructure used in production at Google, described by Sigelman et al.~\cite{sigelman2010}. Its design goals were low overhead, application-level transparency and scalability. The data model is a \emph{trace tree} whose nodes are \emph{spans}, timestamped records of one unit of work such as an RPC, linked by parent identifiers and grouped by a shared trace identifier. Transparency comes from instrumenting a small set of common thread-control, callback and RPC libraries, so that trace context travels with the work without application changes; the authors acknowledge that non-standard control flow and batching can misattribute causality. Overhead is managed by sampling: tracing every request raised average latency by 16.3\% in a web-search workload, one request in sixteen cost about 2\%, and at one in 1024 the differences were within experimental error. The authors also regard kernel-level information as valuable for root-cause analysis but hard to attach to a user-level trace context.
+
+\subsubsection{DeepFlow}
+\label{sec:dyn-deepflow}
+
+DeepFlow by Shen et al.~\cite{shen2023} takes up that last point and challenges the assumption that applications must be instrumented. Maintaining SDKs and agents for every language and framework is costly, and application-level tracers leave blind spots in the network infrastructure. DeepFlow's agents use eBPF hooks on system calls and network interfaces to derive spans from request and response pairs, with no change to application code. It relies on \emph{implicit context propagation}, deriving parent and child relations from thread, socket and TCP sequence identifiers, and on \emph{tag-based correlation}, which attaches compactly encoded infrastructure tags to spans. The authors report production use that identified more than seventy critical performance anomalies for more than twenty companies, troubleshooting times cut from hours to minutes, and an overhead of at most 7\% in their testbed.
+
+\subsubsection{Comparison}
+\label{sec:dyn-tracing-compare}
+
+Dapper obtains transparency by controlling common libraries in a homogeneous environment, which gives precise causality at low cost but requires that everything pass through instrumented libraries. DeepFlow gives up that control, gaining independence from language and framework and visibility into the network, but reconstructs causality from kernel observations with identifier-based heuristics. Both rely on aggregation, encoding or sampling to stay within a data budget. For CodeSkyline, which monitors systems whose internals it cannot control, the zero-code argument is attractive, while the library-based approach explains why standard instrumentation, discussed next, remains the dominant practice.
+
+% ------------------------------------------------------------------
+\subsection{Standardization: OpenTelemetry and Interoperability}
+\label{sec:dyn-otel}
+
+By the mid-2020s the practical answer to ``how should services emit telemetry?'' has largely become OpenTelemetry. The three papers in this subsection describe the standard, its use for software visualization, and its relation to an earlier monitoring framework.
+
+\subsubsection{Principles of OpenTelemetry-Based Observability}
+\label{sec:dyn-otel-principles}
+
+Yakhin~\cite{yakhin2026} reviews principles for building cloud observability with OpenTelemetry. The OpenTelemetry Protocol (OTLP) acts as a unifying transport that lets the same signals reach different back ends without application changes, and the OpenTelemetry Collector receives, enriches, filters, buffers and exports telemetry, so that changing a back end becomes a configuration change. Three collection topologies are described: a sidecar Collector per workload, a central gateway, and a managed service. Two topics bear directly on CodeSkyline. First, volume must be planned: adaptive and tail sampling keep every trace with an error or high latency and only a small share of the rest, and attributes with many unique values raise storage and query cost. Second, overhead is treated as a budget; the figures the paper collects from other studies vary widely, from reductions of up to 8.4\% in a large empirical study to throughput losses of 19--80\% in some configurations of another, and the paper attributes the spread mostly to sampling rate and per-request enrichment. The paper is a review without experiments of its own; its value here is as evidence that CodeSkyline's telemetry ingestion can build on a standard rather than a proprietary format.
+
+\subsubsection{OpenTelemetry for Software Visualization}
+\label{sec:dyn-otel-viz}
+
+Hansen and Hasselbring~\cite{hansen2024} report experience in feeding ExplorViz, a web-based city-metaphor visualization (Section~\ref{sec:dyn-viz}), with OpenTelemetry data after the tool moved away from the Kieker framework. They compare three approaches: OpenTelemetry's automatic instrumentation, which covers service boundaries such as HTTP requests but generally not internal function calls or source-file information; the third-party inspectIT Ocelot Java agent, which instruments internal and distributed calls, even in a running JVM, and is ExplorViz's default; and instrumenting unit tests with the same agent. Because the city metaphor depends on internal program structure, they conclude that a tool covering both distributed and internal traces is needed. The paper is short and has no quantitative evaluation, but it shows the gap that matters here: standard instrumentation sees service boundaries, while a code-level visualization needs method-level detail and a mapping to code structure.
+
+\subsubsection{Interoperability from Kieker to OpenTelemetry}
+\label{sec:dyn-kieker}
+
+Reichelt et al.~\cite{reichelt2024} observe that Kieker has low overhead for gathering distributed execution traces but a record format that most analysis tools cannot read, whereas OpenTelemetry has the opposite profile. They implement a first bridging step as a stage in the TeeTime pipe-and-filter framework: Kieker control-flow records are assembled into execution traces and exported as OpenTelemetry spans via gRPC or to Zipkin. The approach is demonstrated by sending traces from the TeaStore reference application into ExplorViz, and the paper reports no measurements. Its contribution here is to show that monitoring formats of earlier research tools can be mapped onto the standard, which makes it realistic for CodeSkyline to accept data from several sources.
+
+% ------------------------------------------------------------------
+\subsection{Multilingual Dynamic Analysis}
+\label{sec:dyn-multilingual}
+
+Real systems, and especially the heterogeneous customer codebases CodeSkyline targets, combine languages. The two papers in this subsection treat that problem.
+
+\subsubsection{The Landscape of Multilingual Programs}
+\label{sec:dyn-landscape}
+
+Furia and Tiwari~\cite{furia_tiwari} survey how multilingual programming complicates specification and analysis. They classify multilingual programs by the level at which languages communicate (API, shared intermediate representation, native interface, and system level through inter-process or network communication), and note that differences in type systems, memory models and idioms mean an analysis can cross a language boundary only if the interface specification captures the relevant information. The survey concentrates on static reasoning, but it points out that for data flow through operating-system calls, dynamic analysis such as taint tracking is the most viable approach, and that progress has so far been mostly bottom-up, driven by concrete vulnerabilities at language interfaces.
+
+\subsubsection{Language-Agnostic Dynamic Analysis}
+\label{sec:dyn-agnostic}
+
+Yang, Li and Cai~\cite{yang2022} ask whether dynamic analysis can be made independent of language, given that most real-world software is multilingual. The state-of-the-art approach, Orbs, computes dynamic slices by repeatedly deleting lines, recompiling and checking whether the queried value changes. Replicating it on ten real-world multilingual projects, the authors found it impractical: within 24 hours queries finished for only three subjects, the slices that did finish contained more than half of the executed lines, and the method needs per-system scripts and recompilation, so it cannot be used without complete source code. They attribute this to the language-agnostic design itself. Their alternative splits the analysis into a language-specific data-harvesting step and a language-independent analysis step that communicate through inter-process communication; preliminary experiments on Java--C programs computed all cross-unit dynamic data dependencies correctly. The central message is that a balance between independence and practicality is the sensible goal.
+
+\subsubsection{Relevance}
+\label{sec:dyn-multilingual-relevance}
+
+Dapper, DeepFlow and OpenTelemetry all give a partial answer to language diversity: a common data model for traces, with per-language adapters at the edge. The multilingual papers explain why this is the pragmatic choice, since heavy uniform language-agnostic analysis does not scale whereas a thin language-specific collection layer feeding a language-neutral analysis layer does. This matches the architecture sketched in the proposal, where ingestion is separate from analysis and communication between services is strictly typed~\cite{team_docs}.
+
+% ------------------------------------------------------------------
+\subsection{Trace-Based Software Visualization}
+\label{sec:dyn-viz}
+
+The final stage of the pipeline presents runtime data to people. The two papers reviewed here, both from the Kiel software engineering group, use the city metaphor, in which packages become districts and classes become buildings, to support program comprehension. This is the same metaphor CodeSkyline adopts, and the same one on which the software-city tools of the market survey (Section~\ref{sec:existing-tools}) are based.
+
+\subsubsection{ExplorViz}
+\label{sec:dyn-explorviz}
+
+Fittkau et al.~\cite{explorviz_zoom} address large software landscapes, such as applications in a cloud, where communication and component usage often go unknown. They propose a live visualization with a 2D \emph{landscape level} view of nodes, applications and their communication, and a 3D city-metaphor \emph{system level} view of a single system's internals. Monitoring records, for example from Kieker, are reduced in parallel on worker nodes, aggregated with a run-time model of the landscape, and transformed into a view-specific visualization model. Scalability comes from revealing detail on demand; the layout is kept stable to preserve the viewer's mental model; and a time-shift mode lets users pause the live view and move through traces. The paper presents the approach with an example landscape and no controlled user evaluation, and lists evaluating comprehension support as an open issue.
+
+\subsubsection{SynchroVis}
+\label{sec:dyn-synchrovis}
+
+Waller et al.~\cite{waller2013} focus on concurrency, which static information alone cannot explain. SynchroVis combines static structure from source analysis with dynamic behavior from monitoring traces in one city: buildings have a ground floor for the class and upper floors for run-time instances, calls are colored arrows with one color per thread, a thread building shows started threads, and a semaphore building shows monitors and semaphores in the color of the holding thread, with blocking drawn as dashed arrows so waiting threads and potential deadlocks become visible. Feasibility is shown with an open-source implementation on the dining-philosophers scenario and on the structure of the Vuze BitTorrent client; the authors state that it is the first tool to visualize concurrency in the city metaphor, and name a space-saving layout algorithm and better scalability as planned work.
+
+\subsubsection{Relevance}
+\label{sec:dyn-viz-relevance}
+
+The two papers show that city-style visualization of runtime data is feasible and useful for comprehension, and they offer encodings that CodeSkyline can reuse or adapt: district and building for structure, color for thread or service, arrows for calls, stacked floors for instances, and on-demand detail for scale. They also show what is missing. Both rely on a running system under observation, neither reports a controlled comparison with conventional 2D tools, and neither combines the live view with the history of the code. The tool of Fittkau et al.\ supports only a short time window in live mode, with a replay facility, while CodeSkyline aims at a timeline that spans the life of the codebase.
+
+% ------------------------------------------------------------------
+\subsection{Discussion and Observations}
+\label{sec:dyn-synthesis}
+
+\subsubsection{Comparison of the Reviewed Work}
+\label{sec:dyn-comparison}
+
+Table~\ref{tab:dyn-compare} compares the thirteen papers on the dimensions that matter for CodeSkyline's dynamic component. Evidence strength is graded by what each paper actually reports: a production deployment, a controlled experiment or replication, a demonstration or case study, or a review without own experiments.
+
+{\small
+\begin{longtable}{@{}P{2.6cm}P{4.1cm}P{3.3cm}P{4.2cm}@{}}
+  \caption{Comparison of the thirteen reviewed works.}
+  \label{tab:dyn-compare} \\
+  \toprule
+  \textbf{Work} & \textbf{Main contribution} & \textbf{Observation level} & \textbf{Evidence and cost reported} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Work} & \textbf{Main contribution} & \textbf{Observation level} & \textbf{Evidence and cost reported} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Dufour et al.~\cite{dufour2002} & Requirements and families of dynamic metrics & JVM profiler events, offline & Metrics on benchmarks; large traces, offline \\
+  Eisenbarth et al.~\cite{eisenbarth2001} & Feature-to-code mapping with concept analysis & Profiler execution summaries per scenario & Case study on two browsers \\
+  Nethercote \& Seward~\cite{nethercote2007} & DBI framework with shadow values & Machine code, in-process & Framework description; typically 10--100$\times$ slow-down for such tools \\
+  Nair \& Field~\cite{nair2020} & Serialization bottleneck profiler & Kernel context switches (eBPF) & Benchmarks, MySQL, Nektar++; about 4\% average overhead \\
+  Sigelman et al.~\cite{sigelman2010} & Production distributed tracing & Instrumented common libraries & Production at Google; sampling experiments \\
+  Shen et al.~\cite{shen2023} & Zero-code, network-centric tracing & Kernel and network (eBPF) & Production and testbed; at most 7\% overhead \\
+  Yakhin~\cite{yakhin2026} & Principles for OpenTelemetry observability & Service telemetry (OTLP, Collector) & Review; cites overhead studies \\
+  Hansen \& Hasselbring~\cite{hansen2024} & OpenTelemetry instrumentation options for visualization & Agents, SDKs, unit tests & Experience report; no measurements \\
+  Reichelt et al.~\cite{reichelt2024} & Kieker-to-OpenTelemetry export & Execution traces to spans & Demonstration on TeaStore; no measurements \\
+  Yang et al.~\cite{yang2022} & Critique of language-agnostic slicing & Instrumented re-execution & Replication on ten projects; slow and imprecise \\
+  Furia \& Tiwari~\cite{furia_tiwari} & Challenges of multilingual analysis & Survey (mostly static) & Review with illustrative examples \\
+  Fittkau et al.~\cite{explorviz_zoom} & Live landscape and system visualization & Monitoring traces (Kieker) & Approach with example landscape; no user study \\
+  Waller et al.~\cite{waller2013} & City-metaphor visualization of concurrency & Static structure plus traces & Feasibility on dining philosophers \\
+\end{longtable}
+}
+
+\subsubsection{Cross-Cutting Observations}
+\label{sec:dyn-observations}
+
+Several themes recur across the papers.
+
+\paragraph{Cost determines where observation is possible.}
+The papers range from slow-downs of one to two orders of magnitude~\cite{nethercote2007}, through offline trace analysis~\cite{dufour2002}, to overheads of a few per cent~\cite{nair2020,shen2023} and sampled tracing that is within experimental error~\cite{sigelman2010}. Every low-cost design achieves its figure by observing less: scheduling events instead of values, a sample of requests instead of all of them, or spans at service boundaries instead of every call. Overhead is therefore best treated as an explicit budget, as Yakhin argues~\cite{yakhin2026}, and not as a by-product.
+
+\paragraph{Transparency is moving down the stack.}
+The path from library instrumentation~\cite{sigelman2010} to kernel-level tracing~\cite{nair2020,shen2023} reflects a drive to avoid changing the monitored system. Dapper's own authors identify kernel information as valuable but hard to join to a user-level trace context, and DeepFlow shows a way to do so, albeit by inferring causality.
+
+\paragraph{Standards solve transport, not meaning.}
+OpenTelemetry gives a common format and a collection architecture~\cite{yakhin2026}, and bridges to older tools are possible~\cite{reichelt2024}. Yet its automatic instrumentation observes service boundaries, and visualizations that depend on code structure need method-level data and a link to source files~\cite{hansen2024}.
+
+\paragraph{Language independence has a price.}
+The most language-neutral dynamic analysis is also the least practical~\cite{yang2022}. The survey of multilingual analysis~\cite{furia_tiwari} and the standards-based tracing systems point to the same compromise: neutral data models with language-specific collection at the edge.
+
+\paragraph{Visualization is demonstrated, not validated.}
+City-based trace visualizations exist and are expressive~\cite{explorviz_zoom,waller2013}, but the reviewed papers show them through examples and not through user studies against conventional alternatives.
+
+% ------------------------------------------------------------------
+\subsection{Gap Analysis and Implications for the Design}
+\label{sec:dyn-gapsection}
+
+This subsection turns the review into consequences for CodeSkyline: first the design principles that the literature supports, then the gaps it leaves open.
+
+\subsubsection{Implications for the Design}
+\label{sec:dyn-design}
+
+The review suggests four design principles for CodeSkyline's dynamic component, to be elaborated in the design chapter. They follow from the discussion above, and the gaps that remain open despite them are analyzed in Section~\ref{sec:dyn-gaps}.
+
+\begin{enumerate}[nosep]
+  \item \textbf{Standard transport.} Accept telemetry in OpenTelemetry format through a Collector-based topology, and provide adapters for other sources, as the Kieker bridge does~\cite{yakhin2026,reichelt2024}.
+  \item \textbf{Budgeted collection.} Treat overhead as an explicit budget, use sampling at the Collector, and prefer low-overhead observation points, with deeper instrumentation as an opt-in for selected modules~\cite{sigelman2010,nair2020,yakhin2026}.
+  \item \textbf{Thin language-specific edge.} Keep language-specific collection small and analyze in a language-neutral form~\cite{yang2022}.
+  \item \textbf{Layered visualization.} Reveal detail on demand, keep layouts stable between updates, and encode concurrency and services with distinct visual channels, following the Kiel tools~\cite{explorviz_zoom,waller2013}.
+\end{enumerate}
+
+\subsubsection{Design Gaps Analysis}
+\label{sec:dyn-gaps}
+
+The proposal sets four goals~\cite{team_docs}: lower cognitive load through a 3D spatial model, automatic prioritization of defects by their effect on high-traffic modules, operational scalability on modest budgets, and consistency of the timeline during node failures. Against these goals, the reviewed literature leaves the following gaps for the dynamic component. They are stated as gaps in the reviewed set of papers, which was chosen by the team and does not claim to be exhaustive.
+
+\begin{enumerate}[label=\textbf{G\arabic*.},leftmargin=*,nosep]
+  \item \textbf{Traffic-aware prioritization.} None of the thirteen papers uses runtime traffic to rank defects or refactoring candidates. The metrics of Dufour et al.~\cite{dufour2002} identify hot code by percentiles, and tracing systems measure request paths, but the step of turning such measurements into a priority for engineering work is not addressed.
+  \item \textbf{Joining runtime evidence with history.} The visualization papers show live or recent traces, with a replay window in ExplorViz, and static structure from a single version~\cite{explorviz_zoom,waller2013}. They do not combine runtime activity with the commit history of the code, which the proposal's 4D timeline requires.
+  \item \textbf{Method-level detail with low overhead.} Standard automatic instrumentation sees service boundaries~\cite{hansen2024}, while method-level agents capture the structure a city needs. Low-overhead techniques such as sampling~\cite{sigelman2010} and kernel tracing~\cite{nair2020} are demonstrated for other purposes. A combination that gives code-level resolution within a small overhead budget remains to be designed and measured.
+  \item \textbf{Mapping telemetry to code entities across languages.} Spans carry names and attributes, and the standard offers semantic conventions, but associating them reliably with files, modules and districts in a multilingual repository is not covered by the reviewed work. The multilingual papers discuss analysis of the code itself, not this mapping~\cite{yang2022,furia_tiwari}.
+  \item \textbf{Evidence on comprehension.} Neither city-based tool is compared with 2D dashboards in a user study in the reviewed papers~\cite{explorviz_zoom,waller2013}. The proposal's first success criterion, a shorter time to identify architectural decay, therefore needs its own evaluation design.
+  \item \textbf{Telemetry volume on small infrastructure.} The cardinality and sampling guidance in the OpenTelemetry literature~\cite{yakhin2026} addresses cloud operators, whereas CodeSkyline must keep server-side cost within an SME budget while ingesting events from many customers' systems. Sampling policy and storage design for that setting are open.
+\end{enumerate}
