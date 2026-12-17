@@ -12,9 +12,9 @@ This section examines which of the capabilities targeted by our proposal are alr
 Our proposed system is a web-based platform that renders a Git repository as a \textbf{three-dimensional city} and extends this rendering along the \textbf{temporal axis (the fourth dimension)} through the commit history. Its central contribution is combining \textbf{change-coupling history with the state of in-flight work}—namely open branches and pull requests—to \textbf{predict where concurrent development efforts are likely to collide before they are merged}~\cite{team_docs}. The envisaged platform combines four analysis layers:
 
 \begin{itemize}[nosep]
-  \item \textbf{Static analysis} measures the structure of the source code at a given commit, such as its size, complexity and dependencies, without executing it (Section~\ref{sec:static-metrics}).
-  \item \textbf{Dynamic analysis} observes the running system, for example its traffic, error rates and observed call dependencies, and joins these observations to the repository history through commit identifiers, extending the analysis from the structure and evolution of the code to its execution (Sections~\ref{sec:dynamic-metrics} and~\ref{sec:dyn-lit}).
-  \item \textbf{Feature-based analysis} links commits, pull requests and execution footprints to the functional requirements and issues they implement, so that the codebase can be examined feature by feature (Section~\ref{sec:dyn-feature}).
+  \item \textbf{Static analysis} measures the structure of the source code at a given commit, such as its size, complexity and dependencies, without executing it (\headingref{sec:static-metrics}).
+  \item \textbf{Dynamic analysis} observes the running system, for example its traffic, error rates and observed call dependencies, and joins these observations to the repository history through commit identifiers, extending the analysis from the structure and evolution of the code to its execution (see \headingref{sec:dynamic-metrics} and Section~\ref{sec:dyn-lit}).
+  \item \textbf{Feature-based analysis} links commits, pull requests and execution footprints to the functional requirements and issues they implement, so that the codebase can be examined feature by feature (\headingref{sec:dyn-feature}).
   \item \textbf{LLM-based analysis} uses large language models to explain and investigate the results produced by the other three layers (Section~\ref{sec:ai-metrics}).
 \end{itemize}
 
@@ -40,7 +40,7 @@ The tools relevant to our proposed system fall into eight categories, each addre
   \item \textbf{Semantic and metrics layers.} Middleware that centralizes the definition of business metrics between the data store and its consumers, for example Looker (LookML), Tableau Pulse, the dbt Semantic Layer and Cube Core.
 \end{itemize}
 
-A second distinction concerns \textbf{temporal orientation}. Static analyzers and software cities describe the codebase as it exists at a \textbf{single point in time}. Behavioral and management tools describe \textbf{what has already happened}. LLM review tools reason over a \textbf{single diff}. \textbf{None of these categories reasons about work currently in progress in relation to the historical coupling structure of the code}, which is the gap our proposed system addresses. Academic systems for proactive conflict awareness were reviewed in Section~\ref{sec:conflict}.
+A second distinction concerns \textbf{temporal orientation}. Static analyzers and software cities describe the codebase as it exists at a \textbf{single point in time}. Behavioral and management tools describe \textbf{what has already happened}. LLM review tools reason over a \textbf{single diff}. \textbf{None of these categories reasons about work currently in progress in relation to the historical coupling structure of the code}, which is the gap our proposed system addresses. Academic systems for proactive conflict awareness were reviewed in \headingref{sec:conflict}.
 
 \vspace{0.8em}
 \noindent\textbf{Direct Alternatives}\par\smallskip\nopagebreak
@@ -75,11 +75,11 @@ CodeSee offered automated dependency maps of a codebase that could be annotated 
 ExplorViz is a web-based tool that employs the city metaphor with a focus on live trace visualization~\cite{explorviz_zoom}. It has been extended to integrate static and dynamic analysis results into code review through a software city linked from the Git hosting service~\cite{explorviz_review}. It therefore demonstrates that \textbf{runtime information can be combined with a city representation}, which is relevant should our proposed system incorporate dynamic metrics. To the best of the authors' knowledge, it does not forecast collisions between concurrent changes from coupling history.
 
 \paragraph{Academic prototypes.}
-Research systems for proactive conflict awareness, namely Palantir~\cite{palantir}, Crystal~\cite{crystal}, WeCode~\cite{wecode} and Cassandra~\cite{cassandra}, were reviewed in Section~\ref{sec:conflict}. To the best of the authors' knowledge, \textbf{none of them has been transferred into a production-ready commercial service}~\cite{team_docs}.
+Research systems for proactive conflict awareness, namely Palantir~\cite{palantir}, Crystal~\cite{crystal}, WeCode~\cite{wecode} and Cassandra~\cite{cassandra}, were reviewed in \headingref{sec:conflict}. To the best of the authors' knowledge, \textbf{none of them has been transferred into a production-ready commercial service}~\cite{team_docs}.
 
 \vspace{0.8em}
 \noindent\textbf{Semantic and Metrics Layers (Candidate Building Blocks)}\par\smallskip\nopagebreak
-A further group of products does not analyze code at all but standardizes how metrics are defined and served. Semantic and metrics layers are middleware sitting between physical data schemas and consuming tools, ensuring a metric is defined once and reused across every dashboard, report or API client. They matter for our proposed system in one specific respect: the dynamic component produces runtime metrics (traffic, error rates and observed call dependencies; Section~\ref{sec:dynamic-metrics}) that must be exposed consistently to the rest of the platform, making a semantic layer a \textbf{candidate architectural building block rather than a competing product}.
+A further group of products does not analyze code at all but standardizes how metrics are defined and served. Semantic and metrics layers are middleware sitting between physical data schemas and consuming tools, ensuring a metric is defined once and reused across every dashboard, report or API client. They matter for our proposed system in one specific respect: the dynamic component produces runtime metrics (traffic, error rates and observed call dependencies; \headingref{sec:dynamic-metrics}) that must be exposed consistently to the rest of the platform, making a semantic layer a \textbf{candidate architectural building block rather than a competing product}.
 
 \paragraph{Commercial platforms.}
 Looker was an early proponent of this decoupling through its modeling language, LookML, a declarative description of SQL expressions, measures and table relationships (``explores'') stored in a version-controlled repository~\cite{lookml_docs}. Its centralization is strict, but changing a dimension or parameter requires committing and deploying updated model files before the change takes effect, introducing a \textbf{delay between definition and use}~\cite{lookml_docs,lookml_guide}. Tableau Pulse provides a site-wide metrics layer in which metric definitions carry shared metadata so that edits propagate to derived metrics~\cite{tableau_pulse_help,tableau_metrics_layer}. It is oriented toward metric consumption—followed metrics, digests and automated insights—rather than building new entity relationships on demand.
@@ -196,7 +196,8 @@ Table~\ref{tab:orientation} classifies the indirect alternatives alongside our p
 \label{sec:user-survey}
 
 % REVIEW: state that the team ran the survey, how many took part and how it was run; questionnaire in appendix.
-To complement the tool analysis with empirical evidence on user needs, the project team designed and administered an online questionnaire using \textbf{[TODO: tool, e.g., Google Forms]}. It was distributed through \textbf{[TODO: channel]} between \textbf{[TODO: dates]}, and \textbf{14 software engineers, developers and interns completed it ($N = 14$)}. The questionnaire examined difficulties encountered when joining an existing codebase or collaborating on multi-developer projects, the likelihood that candidate secondary features would increase adoption, and open-ended concerns regarding usability and adoption. It combined multi-selection items, likelihood ratings and free-text responses; the full questionnaire is reproduced in Appendix~\ref{app:questionnaire}.
+To complement the tool analysis with empirical evidence on user needs, the project team designed and administered an online questionnaire using \textbf{[TODO: tool, e.g., Google Forms]}. It was distributed through \textbf{[TODO: channel]} between \textbf{[TODO: dates]}, and \textbf{14 software engineers, developers and interns completed it ($N = 14$)}. The questionnaire examined difficulties encountered when joining an existing codebase or collaborating on multi-developer projects, the likelihood that candidate secondary features would increase adoption, and open-ended concerns regarding usability and adoption. It combined multi-selection items, likelihood ratings and free-text responses.
+See Appendix~\ref{app:questionnaire} for the questionnaire.
 
 % REVIEW: "Friction points" renamed; counts reported next to percentages.
 \paragraph{Reported difficulties.}
@@ -254,7 +255,7 @@ Information about in-flight work is extracted from open branches and draft pull 
   \item \textbf{Niche target audience:} Focusing on engineering leads and software architects narrows the initial addressable market.
   \item \textbf{Repository trust barrier:} Ingesting private source-code repositories into a cloud service creates security and trust hurdles for enterprise adoption.
   \item \textbf{Pending composite health metric:} A single summary score comparable to CodeScene's Code Health is still under formulation.
-  \item \textbf{Narrower external ingestion:} Data ingestion is currently narrower than that of CodeCharta, which imports metrics from multiple external static tools.
+  \item \textbf{Narrower external ingestion:} CodeCharta imports metrics from more external static analysis tools than our system currently supports.
   \item \textbf{Runtime instrumentation overhead:} Dynamic metrics, when enabled, cover only executed code paths and introduce runtime overhead that must be bounded.
   \item \textbf{Absence of empirical benchmarks:} As a newly proposed system, it lacks an established track record or benchmark results, which later evaluation phases will address.
 \end{itemize}

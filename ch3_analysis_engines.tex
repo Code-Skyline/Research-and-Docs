@@ -1,0 +1,136 @@
+\clearpage
+\subsection{Analysis engine pre-design}
+\label{sec:analysis-engines}
+
+The History engine needs to understand renames and commit filters to measure how often two files change together. The Runtime engine needs to understand sampling to interpret call counts. Keeping each calculation with the engine that interprets its evidence lets the Context Model store and retrieve results without implementing either algorithm.
+
+\subsubsection{Engine responsibilities}
+
+Table~\ref{tab:engine-facts} separates five domain engines from Metric Composition. The latter is a logical component of the analysis layer and can run in the same process as the other engines.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Inputs and outputs exchanged through the Context Model.}
+  \label{tab:engine-facts}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}P{2.5cm}YY@{}}
+    \toprule
+    \textbf{Component} & \textbf{Reads from the model} & \textbf{Writes to the model} \\
+    \midrule
+    Static & Source files, target locations and project context at a fixed commit. & Size and complexity as key--value pairs per entity, directed dependency edges and findings with rules and locations. \\
+    History & Commit records, line counts, contributor identities and review activity over a revision range. & Change frequency, relative churn, ownership shares and weighted co-change edges, with supporting counts. \\
+    Runtime & Sampled telemetry linked to a deployed commit and observation window. & Time series of traffic, error rates and latency percentiles, observed call edges and sampling details. \\
+    Feature Map & Feature labels, changed entities and optional ticket or scenario links. & A graph linking features to files and functions, with evidence and confidence for inferred links. \\
+    Semantic LLM & Only the feature map for the requested revision, without source code. & Inferred descriptions of code responsibilities with references to the map version and supporting edges. \\
+    Metric Composition & A versioned formula and the measurements it references. & A derived value with its formula version, input result identifiers and coverage, or a reason it could not be evaluated. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Historical evidence.}
+As discussed in \headingref{sec:repo}, change coupling captures dependencies that static analysis can miss. The History engine divides the number of commits touching both entities by the number touching the first. Reversing the direction can change the denominator. Retaining commit membership lets reviewers check both directions over a chosen range. Section~\ref{sec:clash-example} applies this measure to two open branches.
+
+\paragraph{Runtime scope.}
+As discussed in \headingref{sec:dyn-gaps}, a trace may identify only a service. The Runtime engine records observations at the finest supported scope. It preserves the sampling policy and distinguishes observed requests from estimates of total traffic. A service count cannot establish how often each function ran.
+
+\clearpage
+\subsubsection{Proposed analysis contract}
+\label{sec:analysis-contract}
+
+Each run applies one analyzer to a repository at a fixed commit. The Context Model retains a manifest keyed by run ID with the request, resolved input versions, analyzer and rule versions, settings and time cutoff for mutable records. The example scans three files. Appendix~\ref{app:engine-formats} gives the detailed formats. All sample values are illustrative.
+
+\paragraph{Request.}
+The contract version identifies the record format. The configuration reference fixes the analyzer settings and the catalog version fixes the meaning, units and allowed entity types of each metric key. The engine name selects the format of the input object and the result payload.
+
+\begin{small}
+\begin{verbatim}
+{
+  "contract_version": "1.0", "run_id": "scan-17",
+  "repository": "shop", "commit": "c80", "engine": "static",
+  "configuration": "java-rules-v2", "catalog_version": 3,
+  "targets": ["file-01", "file-02", "file-03"],
+  "input": {"snapshot_id": "tree-c80",
+            "metric_keys": ["nloc", "fan_out"]}
+}
+\end{verbatim}
+\end{small}
+
+\paragraph{Result per target.}
+The engine returns one result per target. The Context Model registers the two declarations below in symbol index \texttt{sym-80}.
+
+\begin{small}
+\begin{verbatim}
+{
+  "run_id": "scan-17", "result_id": "static-01",
+  "engine_version": "2.1", "target": "file-01",
+  "status": "complete", "diagnostics": [],
+  "evidence_refs": ["tree-c80", "scan-report-01"],
+  "payload": {
+    "kind": "file", "metrics": {"nloc": 80, "fan_out": 1},
+    "symbols": [
+      {"id": "fn-login", "name": "shop.AuthService.login(String)",
+       "first_line": 10, "last_line": 13},
+      {"id": "fn-verify", "name": "shop.AuthService.verify(String)",
+       "first_line": 15, "last_line": 22}
+    ],
+    "dependencies": [{"to": "file-02", "type": "imports"}],
+    "findings": [{"rule": "log-1", "severity": "info",
+                  "line": 18, "cwe": "CWE-532"}]
+  }
+}
+\end{verbatim}
+\end{small}
+
+\paragraph{Shared conventions.}
+Identifiers and versions such as \texttt{engine\_version} are strings. Catalog versions are positive integers. Counts are non-negative integers and shares range from zero to one. Separate analyzers use separate runs, even on identical targets. A complete result covers the requested scope. A partial result retains usable evidence. Failed and unsupported results have a null payload. Each incomplete result or unavailable field requires a diagnostic giving its path and the reason.
+
+\input{ch3_evidence_access}
+
+\clearpage
+\subsubsection{Worked example: coverage of a static scan}
+\label{sec:analysis-example}
+
+Consider an illustrative request to scan three Java files at one commit with a fixed rule set. The Static engine retrieves each file from the specified snapshot through the Context Model. Table~\ref{tab:scan-example} shows the results the Static engine could return. The example uses invented identifiers and illustrates the contract independently of the Colab experiment.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Illustrative results for three targets in a single analysis run.}
+  \label{tab:scan-example}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}P{2cm}P{2.7cm}Y@{}}
+    \toprule
+    \textbf{Target} & \textbf{Status} & \textbf{Evidence returned} \\
+    \midrule
+    \texttt{file-01} & Complete & One logging finding at line 18, with the analyzer's rule identifier and its CWE-532 classification. \\
+    \texttt{file-02} & Complete & The analyzer evaluated the file and returned an empty list of findings. \\
+    \texttt{file-03} & Failed & A parse error prevented evaluation. The diagnostic identifies the affected file and location. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+For this example, define scan coverage as the share of requested targets that completed analysis. Define the flag rate among completed targets as the share of those targets with at least one finding. The Static engine computes both measures from its scan results
+\[
+  \text{coverage} = \frac{2}{3} \approx 66.7\%,
+  \qquad
+  \text{flag rate among completed targets} = \frac{1}{2} = 50\%.
+\]
+The replication in Section~\ref{sec:verification-ai} used all requested tasks as its denominator. With that definition the same example would yield one flagged target out of three, or 33.3\%. Both calculations can be reproduced from the same records because the engine preserved the status of each target.
+
+A partial result retains the findings obtained before an interruption and identifies the missing scope. An unsupported target carries the reason the analyzer could not process it. Under the example definitions, neither counts as a completed scan. If no target completes, the flag rate among completed targets is undefined. These distinctions let a reviewer separate a lack of evidence from a completed scan with zero findings.
+
+\paragraph{Representing absence.}
+The types in Appendix~\ref{app:engine-formats} describe available values. A requested field may also be \texttt{null} when its value cannot be established. A numeric zero is a measured value. An empty array means the check completed and found no items. Omission is reserved for optional fields outside the requested scope.
+
+For example, an interruption after counting requests may leave call relationships unavailable. The Runtime engine can still return the request count. This fragment shows how a consumer distinguishes a gap from a completed check that found no calls.
+
+\begin{small}
+\begin{verbatim}
+{
+  "status": "partial",
+  "diagnostics": [{"path": "payload.calls", "reason": "missing parents"}],
+  "payload": {"requests": 120, "calls": null}
+}
+\end{verbatim}
+\end{small}

@@ -1,0 +1,103 @@
+\section{Introduction}
+\label{sec:verification-intro}
+
+We revisit the human and generated code comparisons from Chapter~\ref{ch:background}. The replication illustrates why CodeSkyline should preserve the rules behind analyzer warnings and record which scans completed.
+
+\section{Paper Verification}
+\label{sec:paper-verification}
+
+\subsection{Human-written and AI-generated code}
+\label{sec:verification-ai}
+
+Cotroneo, Improta and Liguori~\cite{cotroneo2025} compared human and generated implementations of 285,249 Python and 221,795 Java tasks. Do the reported differences in function length, complexity and warning rates persist when two models solve the same tasks again? We compare each model with human code and with the authors' outputs on matched tasks.
+
+\subsubsection{Sample construction and generation}
+
+We used all 100 Python and 100 Java tasks in the authors' sample~\cite{cotroneo_artifact}. We kept the human baseline and released outputs. We regenerated the two models for which we could load weights directly in Colab, DeepSeek-Coder-Instruct 33B and Qwen2.5-Coder-Instruct 32B. Each produced one response per task, giving 400 responses. We excluded the ChatGPT outputs, which the authors took from HMCorp, an existing dataset of human and ChatGPT code pairs generated with GPT-3.5 Turbo in April 2023~\cite{cotroneo2025}. That hosted model falls outside this local inference setup.
+
+We paired signatures extracted from human code with the original docstrings. We applied the paper's two example layouts to both models, putting the signature first for Python and the docstring first for Java. We used each model's native chat template on an NVIDIA A100 in Google Colab with 4-bit NF4 double quantization. DeepSeek used greedy decoding and Qwen used the pinned revision's generation defaults. One response per model reached the 2,048-token cap. We retained both.
+
+\subsubsection{Evaluation procedure}
+
+We applied the same pipeline to all three sources~\cite{codeskyline_replication}. Lizard measured non-comment lines of code (NLOC) and cyclomatic complexity (CC) across detected functions, including helpers. Outputs without a detected function contributed to neither mean. Pylint and PMD checked Python and Java respectively. Semgrep used fixed security rules. After mapping reports to task IDs, we counted each flagged task once per category out of 100 per language, including invalid outputs.
+
+\clearpage
+\subsubsection{Results}
+
+In both languages, the two Colab models had lower mean NLOC and CC than the human baseline. All four groups also had higher defect flag rates (Table~\ref{tab:ai-replication}). These group comparisons cannot establish whether shorter individual functions attract more warnings. A task may contain several functions, while its flag contributes only once.
+
+% Source: replication/fresh_200_comparison.json in the paper verification repository.
+\begin{table}[htbp]
+  \centering
+  \caption{Matched results on 100 tasks per language. Released and Colab rows use the same task inputs. Structural means are per function and flag rates are per task.}
+  \label{tab:ai-replication}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrr@{}}
+    \toprule
+    & & & \multicolumn{2}{c}{Mean} & \multicolumn{2}{c}{Tasks flagged (\%)} \\
+    \cmidrule(lr){4-5}\cmidrule(l){6-7}
+    Language & Author & Source & NLOC & CC & Defect & Security \\
+    \midrule
+    Python & Human    & Baseline & 12.34 & 3.75 & 60 &  5 \\
+           & DeepSeek & Released &  5.23 & 2.03 & 55 &  6 \\
+           &          & Colab    &  6.01 & 2.06 & 69 &  5 \\
+           & Qwen     & Released &  6.13 & 2.34 & 61 &  5 \\
+           &          & Colab    &  7.16 & 2.48 & 79 & 10 \\
+    \midrule
+    Java   & Human    & Baseline & 13.50 & 3.51 & 33 &  3 \\
+           & DeepSeek & Released &  7.17 & 1.98 & 57 & 21 \\
+           &          & Colab    &  8.20 & 2.16 & 50 & 17 \\
+           & Qwen     & Released &  6.83 & 2.03 & 36 &  6 \\
+           &          & Colab    &  7.11 & 1.93 & 73 & 52 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+For each language and model, we compared the direction of the difference from the human baseline with that in Tables III--V of the original study~\cite{cotroneo2025}. The Colab results agreed in 14 of 16 comparisons, including all eight structural comparisons, three of four defect comparisons and three of four security comparisons. The comparisons share baselines and tasks. Their count describes direction alone.
+
+\paragraph{The two disagreements.}
+In the full study, PMD flagged 27.23\% of Qwen's Java responses and 34.29\% of human solutions. In our evaluation of the released sample, Qwen already exceeded the human baseline (36\% versus 33\%). Regeneration widened that gap to 73\% versus 33\%. The sample and evaluation procedure both differ from the original study, so we cannot isolate the cause of the initial reversal. For Python security, DeepSeek went from six flagged released tasks to five in Colab, tying the human baseline. The full study reported 8.02\% for DeepSeek and 5.55\% for humans.
+
+\paragraph{Sensitivity to logging rules.}
+Qwen's Java security flag rate rose from 6\% to 52\%. Of the 52 flagged Colab tasks, 41 triggered only logging warnings under CWE-532. Removing that category from the collected findings left 11 flagged Colab tasks and two released tasks. This sensitivity check used the existing scan. Confirming disclosure of sensitive data would require inspecting the flagged code.
+
+\clearpage
+\subsubsection{Scan coverage and reproducibility}
+
+Table~\ref{tab:scan-errors} reports the limitations of the saved scanner outputs. For example, PMD recorded processing errors on ten DeepSeek Java tasks. The aggregate counts do not reveal how many of these tasks also produced findings. We therefore retain the observed 50 flagged tasks out of 100 requested and cannot derive a flag rate restricted to fully scanned tasks.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Scanner errors on the matched sample~\cite{codeskyline_replication}. Defect columns count affected tasks. Security columns count Semgrep error entries, which may repeat within a task. Both evaluations reused the same human code.}
+  \label{tab:scan-errors}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Defect scanner failures}
+      & \multicolumn{2}{c}{Security error entries} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    Language & Author & Released & Colab & Released & Colab \\
+    \midrule
+    Python & Human    & 0 & 0 & 1 & 1 \\
+           & DeepSeek & 1 & 0 & 0 & 0 \\
+           & Qwen     & 0 & 0 & 1 & 0 \\
+    \midrule
+    Java   & Human    & 0 & 0 & 0 & 0 \\
+           & DeepSeek & 2 & 10 & 2 & 8 \\
+           & Qwen     & 1 & 4 & 0 & 1 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+The defect scanner failure counts include Python fatal errors and timeouts, and Java processing errors. The pipeline classified Python syntax errors separately as invalid outputs. A zero in the table therefore gives no guarantee of full coverage or functional correctness. The sample supplied no task-level functional tests.
+
+\paragraph{Available records.}
+The project repository~\cite{codeskyline_replication} contains the generation and evaluation scripts, the comparison file \texttt{fresh\_200\_comparison.json} and the run summary \texttt{FRESH\_200\_REPORT.md}. The script records each model revision in a manifest at startup. Each batch uses a seed of 42 plus its first request's one-based index. Our retained copy lacks those manifests, raw Colab responses, scanner reports and the rule snapshot. We can check the arithmetic from the summaries, but cannot reconstruct the exact revisions, batch boundaries or individual matches.
+
+\subsubsection{Limitations and implications for CodeSkyline}
+
+The sample has no documented guarantee of representativeness. A single response per task cannot measure generation variability. Differences in decoding, quantization and prompt layout limit attribution to model choice. The authors' original cleanup procedure and historical tool settings were unavailable. Our extraction retained helpers and usage examples, which may change both function averages and logging counts. The summaries also lack detected function counts, so we cannot quantify how much helper functions affected the means.
+
+CodeSkyline should retain rule identifiers for filtering, a status per target and analyzer for coverage, and a run manifest linking results to versioned inputs and settings. The missing Colab manifests illustrate why those links matter. A manifest can explain a stored result even when the original inputs have expired and a rerun is impossible.
+
+% Add the other two paper verifications here as sibling subsections.

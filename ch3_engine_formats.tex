@@ -1,0 +1,278 @@
+\chapter{Analysis Engine Data Formats}
+\label{app:engine-formats}
+
+These examples use repository \texttt{shop} at commit \texttt{c80} and expand the analysis contract of Section~\ref{sec:analysis-engines} (p.~\pageref{sec:analysis-contract}). Each pairs the request's \texttt{input} with the result's \texttt{payload}. The optional \texttt{resolved} block illustrates a transient read.
+
+\begingroup
+\newcommand{\formatheading}[1]{\subsection*{#1}}
+\newcommand{\fields}[2][\textbf{Field} & \textbf{Type} & \textbf{Meaning and constraints}]{%
+  \par\medskip\noindent
+  \begingroup\small\renewcommand{\arraystretch}{1.18}%
+  \begin{tabularx}{\linewidth}{@{}P{4.2cm}P{2.5cm}Y@{}}
+    \toprule
+    #1 \\
+    \midrule
+    #2
+    \bottomrule
+  \end{tabularx}\endgroup\par\smallskip}
+
+\subsection*{How the examples connect}
+The examples describe two ways to use the same repository revision. The first follows a sign-in feature from a source declaration to a generated description. The second combines historical changes with production traffic. Each row links to the corresponding field definitions and JSON example.
+
+\fields[\textbf{Component} & \textbf{Record} & \textbf{Role in the example}]{
+  \multicolumn{3}{@{}l}{\textbf{Feature description}} \\
+  \hyperref[fmt:static]{Static}, p.~\pageref{fmt:static} & Symbol index & The file scan in Chapter~\ref{ch:verification} registers \texttt{sym-80}. It locates \texttt{fn-login} in \texttt{file-01} at lines 10--13. \\
+  \hyperref[fmt:runtime]{Runtime}, p.~\pageref{fmt:runtime} & Footprint & Result \texttt{rt-23} records that \texttt{scenario-7} executed \texttt{fn-login}. \\
+  \hyperref[fmt:features]{Feature Map}, p.~\pageref{fmt:features} & Graph & Pull request \texttt{pr-12}, the index and the footprint support the file and function links in \texttt{map-80}. \\
+  \hyperref[fmt:semantic]{Semantic LLM}, p.~\pageref{fmt:semantic} & Annotation & The description of \texttt{feat-1} cites edges \texttt{e1} and \texttt{e2}. Source contents stay outside the prompt. \\
+  \midrule
+  \multicolumn{3}{@{}l}{\textbf{Review priority for the auth module}} \\
+  \hyperref[fmt:history]{History}, p.~\pageref{fmt:history} & Churn share & Result \texttt{hist-17} attributes 20\% of the cohort's changed lines to \texttt{auth}. \\
+  \hyperref[fmt:runtime]{Runtime}, p.~\pageref{fmt:runtime} & Traffic share & Result \texttt{rt-23} attributes 60\% of observed requests to the same module. \\
+  \hyperref[sec:metric-composition]{Metric Composition}, p.~\pageref{sec:metric-composition} & Priority & The formula combines the two shares with equal weights. It does not use relative churn or file-level coupling. \\
+}
+
+\paragraph{Reading the examples.}
+Use the target, repository and revision from the run manifest to interpret each payload. For the priority calculation, check that both results refer to the same comparison set. For the feature description, check that every cited edge belongs to the selected map version. If a requested value cannot be established, follow the conventions on page~\pageref{sec:analysis-example}.
+
+\clearpage
+\formatheading{Static engine}
+\label{fmt:static}
+\texttt{readSource} resolves the target at the requested commit and fetches its file by blob ID. The initial file scan identifies declarations for the symbol index.
+
+\fields{
+  \texttt{input.snapshot\_id} & String & Immutable tree reference scoped to the request commit. \\
+  \texttt{input.metric\_keys} & String array & Metrics for the selected scope. The configuration fixes parser settings and rules. \\
+  \texttt{file\_id}, \texttt{path}, \texttt{blob\_id} & Strings & Resolved identity, repository-relative path and content identifier. \\
+  \texttt{language}, \texttt{source} & String, string array & Parser language and ordered source lines. \\
+  \texttt{selector} & String & Qualified declaration with parameter types for a class member. Omitted for whole files. \\
+  \texttt{kind}, \texttt{metrics} & String, object & Output scope and map of metric keys to values. \\
+  \texttt{symbols} & Object array & Optional file index of qualified names and inclusive line ranges, keyed by declaration ID after resolution. \\
+  \texttt{dependencies} & Object array & Outgoing edges with a target ID and relation type. \\
+  \texttt{findings} & Object array & Rule ID, severity, one-based file line and optional CWE identifier per finding. \\
+}
+
+\noindent\textbf{Example.} For target \texttt{fn-login}, the middle object shows the file retrieved between request and result. Only lines 10--13 are shown.
+\begin{small}
+\begin{verbatim}
+{
+  "input": {"snapshot_id": "tree-c80",
+            "metric_keys": ["nloc", "cc", "fan_out"]},
+  "resolved": {
+    "file_id": "file-01", "blob_id": "b17",
+    "path": "src/shop/AuthService.java",
+    "language": "java", "selector": "shop.AuthService.login(String)",
+    "source": ["boolean login(String s) {", "  if (s == null) return false;",
+               "  return verify(s);", "}"]
+  },
+  "payload": {
+    "kind": "function",
+    "metrics": {"nloc": 4, "cc": 2, "fan_out": 1},
+    "dependencies": [{"to": "fn-verify", "type": "calls"}],
+    "findings": []
+  }
+}
+\end{verbatim}
+\end{small}
+
+One decision gives complexity two. For functions, fan-out counts distinct callees. For files it counts distinct imported files. An unresolved call leaves fan-out null and the result partial. Missing source fails the target.
+
+\clearpage
+\formatheading{History engine}
+\label{fmt:history}
+\texttt{readChanges} supports file and module targets. For files, count changed file IDs per commit after rename resolution. For modules, group those files by module and count each affected module once per commit. This example excludes merges. One author receives credit per commit. It counts a review once per review ID and affected module. If starting line counts are absent, it requests the relevant files at the starting commit through \texttt{readSource} and counts lines temporarily.
+
+\fields{
+  \texttt{input.after} & String & Exclude commits reachable from this revision from those reachable at the request commit. \\
+  \texttt{input.cohort} & String & Versioned set of peer files or disjoint modules, with membership at each revision. \\
+  \texttt{changes} & Integer & Number of eligible commits touching the target in the range. \\
+  \texttt{churn} & Object & Integer counts of lines added and deleted, initial line count and cohort total. Relative churn divides added plus deleted lines by initial lines. Share divides the same sum by cohort churn. \\
+  \texttt{ownership} & Object array & Each contributor ID has an authored commit count, its share of target changes and a separate count of reviews. Reviews do not increase the authored share. \\
+  \texttt{coupling} & Object array & Each peer ID has a shared commit count and a directional weight equal to shared commits divided by target changes. \\
+}
+
+\noindent\textbf{Example.} In \texttt{hist-17}, eight commits touch \texttt{auth}, six also touch \texttt{accounts}. The two authors contributed five and three commits. Other modules account for 160 changed lines.
+
+\begin{small}
+\begin{verbatim}
+{
+  "input": {"after": "c40", "cohort": "modules-v2"},
+  "payload": {
+    "changes": 8,
+    "churn": {
+      "added": 30, "deleted": 10, "initial_lines": 250,
+      "cohort_total": 200, "relative": 0.16, "share": 0.20
+    },
+    "ownership": [
+      {"id": "dev-1", "authored": 5, "share": 0.625, "reviews": 2},
+      {"id": "dev-2", "authored": 3, "share": 0.375, "reviews": 4}
+    ],
+    "coupling": [{"to": "accounts", "shared": 6, "weight": 0.75}]
+  }
+}
+\end{verbatim}
+\end{small}
+
+The 40 changed lines give a cohort share of $40/(40+160)=20\%$ and relative churn of $40/250=16\%$. An unknown cohort total invalidates the share. Missing membership also limits module-level attribution. A zero denominator makes its ratio undefined. Missing review data gives null review counts and a diagnostic, preserving authorship shares.
+
+\clearpage
+\formatheading{Runtime engine}
+\label{fmt:runtime}
+The engine calls \texttt{readWindow} for the entire cohort. It deduplicates spans by trace and span ID, attributes each request by its entry span's start time and module, and checks its outcome and duration. A cross-module child span counts as one call. Service-only spans cannot support module rates.
+
+\fields{
+  \texttt{input.deployment} & String & Deployment whose revision must match the run. \\
+  \texttt{input.start}, \texttt{input.end} & UTC strings & Inclusive start and exclusive end for requests. \\
+  \texttt{input.cohort} & String & Versioned set of entry modules. Each request counts once. \\
+  \texttt{sampling} & Object & Selection policy, inclusion probability when known and whether the reported values are observed or estimated. \\
+  \texttt{requests}, \texttt{errors} & Integers & Observed requests and the subset classified as failed under the run configuration. \\
+  \texttt{error\_rate}, \texttt{traffic\_share} & Numbers & Errors divided by requests, and requests divided by \texttt{cohort\_requests}, the total observed across the cohort. \\
+  \texttt{latency\_ms} & Object & Nearest-rank percentiles of observed entry durations in milliseconds. \\
+  \texttt{footprints} & Object array & Optional scenario ID and observed function IDs from explicitly tagged function spans. \\
+  \texttt{calls} & Object array & Destination ID and count of observed cross-module calls. \\
+}
+
+\noindent\textbf{Example.} For \texttt{rt-23}, 120 entries belong to \texttt{auth}, three have error status and 80 other entries belong to the remaining modules. The sorted durations at ranks 60, 114 and 119 give the reported percentiles. The 136 child calls count separately from requests.
+
+\begin{small}
+\begin{verbatim}
+{
+  "input": {
+    "deployment": "deploy-80", "cohort": "modules-v2",
+    "start": "2026-12-17T10:00:00Z", "end": "2026-12-17T10:05:00Z"
+  },
+  "payload": {
+    "sampling": {"policy": "fixed-rate", "probability": 0.10,
+                 "basis": "observed"},
+    "requests": 120, "errors": 3, "error_rate": 0.025,
+    "cohort_requests": 200, "traffic_share": 0.60,
+    "latency_ms": {"p50": 32, "p95": 87, "p99": 145},
+    "calls": [{"to": "accounts", "count": 136}],
+    "footprints": [{"scenario": "scenario-7", "functions": ["fn-login"]}]
+  }
+}
+\end{verbatim}
+\end{small}
+
+A covered window with zero requests has undefined latency and error rate. Traffic share is zero only if the cohort has requests. Gaps make the result partial. Counts alone cannot recover call edges or percentiles. Combining windows requires durations or compatible histograms.
+
+\clearpage
+\formatheading{Feature Map engine}
+\label{fmt:features}
+The engine calls \texttt{readLinks} for revision-specific records. A labeled pull request links a named feature to changed files. To add a function, the engine matches changed line ranges to declaration spans from the Static engine. For corroboration the engine matches a scenario tagged with that feature to a function footprint in \texttt{rt-23}. A file change alone cannot identify a function.
+
+\fields{
+  \texttt{input.sources} & String array & Versioned evidence references. Unlabeled changes remain unassigned until a feature link exists. \\
+  \texttt{map\_id} & String & Immutable identifier for this graph at the request commit. Rebuilding it with different evidence creates a new identifier. \\
+  \texttt{nodes} & Object array & Each node has a unique string \texttt{id}, a \texttt{type} (feature, module, file or function) and a short \texttt{label}. Code nodes reuse Context Model IDs. \\
+  \texttt{edges} & Object array & Each directed edge has a unique \texttt{id}, a relationship \texttt{type} and two node IDs, \texttt{from} and \texttt{to}. Both endpoints must exist in this map. \\
+  \texttt{edges[].evidence} & String array & References to the supporting records and their revisions. \\
+  \texttt{edges[].confidence} & Number & Configured association score for inferred links. The example weights have no probability interpretation. \\
+}
+
+\noindent\textbf{Example.} Pull request \texttt{pr-12} associates sign-in with \texttt{file-01}. Its edits overlap \texttt{fn-login} in symbol index \texttt{sym-80}. This example assigns 0.8 for a supported change link and adds 0.1 for a matching scenario observation.
+
+\begin{small}
+\begin{verbatim}
+{
+  "input": {"sources": ["pr-12", "sym-80", "rt-23"]},
+  "payload": {
+    "map_id": "map-80",
+    "nodes": [
+      {"id": "feat-1", "type": "feature", "label": "Sign in"},
+      {"id": "file-01", "type": "file", "label": "AuthService"},
+      {"id": "fn-login", "type": "function", "label": "login"}
+    ],
+    "edges": [
+      {"id": "e1", "type": "implemented_by",
+       "from": "feat-1", "to": "file-01",
+       "evidence": ["pr-12"], "confidence": 0.8},
+      {"id": "e2", "type": "implemented_by",
+       "from": "feat-1", "to": "fn-login",
+       "evidence": ["pr-12", "sym-80", "rt-23"],
+       "confidence": 0.9}
+    ]
+  }
+}
+\end{verbatim}
+\end{small}
+
+\clearpage
+\formatheading{Semantic LLM engine}
+\label{fmt:semantic}
+The engine calls \texttt{readMap} with the requested map and edge IDs. It checks that each selected edge belongs to this revision and that its endpoints exist. The run configuration fixes the model revision, tokenizer and prompt template. Only the selected nodes, short labels and relationships enter the prompt. Evidence references grant no access to files, diffs, tickets or traces.
+
+\fields{
+  \texttt{input.map\_id} & String & Version of the feature map used for inference. The request target must be a feature node in this map. \\
+  \texttt{input.edge\_ids} & String array & Selected edges and their endpoints define the part of the map visible to the model. \\
+  \texttt{input.token\_limit} & Integer & Positive maximum number of input tokens for this request. If required evidence cannot fit, the engine identifies the omitted scope in a diagnostic. \\
+  \texttt{model\_revision} & String & Identifier of the model revision used to generate this result. The engine version separately identifies the analysis software. \\
+  \texttt{prompt\_version} & String & Version of the instructions used to interpret the map. \\
+  \texttt{annotations} & Object array & Each inferred annotation contains a subject node ID, a text description and a nonempty list of supporting edge IDs. All references must be visible in the supplied graph. \\
+}
+
+\noindent\textbf{Example.} The target is \texttt{feat-1}. The annotation links the sign-in feature to the file and function shown in the preceding map.
+\begin{small}
+\begin{verbatim}
+{
+  "input": {
+    "map_id": "map-80",
+    "edge_ids": ["e1", "e2"],
+    "token_limit": 1024
+  },
+  "payload": {
+    "model_revision": "example-model-v2",
+    "prompt_version": "feature-summary-v1",
+    "annotations": [
+      {
+        "subject": "feat-1",
+        "text": "Sign-in involves AuthService and the login function.",
+        "support": ["e1", "e2"]
+      }
+    ]
+  }
+}
+\end{verbatim}
+\end{small}
+
+The engine rejects annotations citing edges outside the selection. A valid reference establishes traceability, but the graph cannot establish how the application verifies passwords. If the map cannot support any description, the engine returns \texttt{null} for annotations, a diagnostic and partial status. An annotation remains tied to the map used to generate it even when a later revision changes the feature.
+
+\clearpage
+\formatheading{Metric Composition}
+\label{sec:metric-composition}
+Metric Composition calls \texttt{readInputs} for the formula and each bound result. It checks the repository, target, revision, cohort, units, input definitions and coverage against the formula requirements. The formula specifies the history range, runtime window and whether sampled observations qualify. Each binding must resolve to a usable numeric field.
+
+\fields{
+  \texttt{input.formula} & String & Catalog key for the formula. The positive integer \texttt{input.version} fixes its coefficients and input requirements. \\
+  \texttt{input.bindings} & Object & Map from each formula variable to a result ID and a field path relative to that result's payload. The path selects the numeric value to use. \\
+  \texttt{metric}, \texttt{unit} & Strings & Output key and unit declared by the selected definition. The example uses a dimensionless score. \\
+  \texttt{value} & Number or null & Computed value. An unavailable required input leaves this field null and requires a diagnostic. \\
+  \texttt{coverage} & Object & Counts of required and usable bindings. Each input retains its own observation coverage. \\
+  \texttt{input\_results} & String array & Exact results used in the calculation. The run links back to the formula version and binding paths. \\
+}
+
+\noindent\textbf{Example.} For \texttt{auth}, version 1 resolves to $0.5\,\mathrm{churn}+0.5\,\mathrm{traffic}$, using two dimensionless shares. The formula accepts observed traffic. Both results use the comparison set \texttt{modules-v2}. The history range ends at the deployed commit \texttt{c80}.
+\begin{small}
+\begin{verbatim}
+{
+  "input": {
+    "formula": "review_priority", "version": 1,
+    "bindings": {
+      "churn": {"result": "hist-17", "path": "churn.share"},
+      "traffic": {"result": "rt-23", "path": "traffic_share"}
+    }
+  },
+  "payload": {
+    "metric": "review_priority", "unit": "dimensionless",
+    "value": 0.40,
+    "coverage": {"required": 2, "available": 2},
+    "input_results": ["hist-17", "rt-23"]
+  }
+}
+\end{verbatim}
+\end{small}
+\[
+  \text{review priority} = 0.5(0.20) + 0.5(0.60) = 0.40.
+\]
+The illustrative weights require validation. If telemetry covers only a larger service, the module's traffic share is unavailable. The component returns a partial result with one compatible input and a \texttt{null} score. A change in weights requires a new formula version, while a different history range requires a matching History result.
+\endgroup

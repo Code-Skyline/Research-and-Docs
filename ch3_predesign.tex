@@ -1,0 +1,68 @@
+\clearpage
+\section{System Pre-Design}
+\label{sec:predesign}
+
+\subsection{Design objectives and rationale}
+\label{sec:design-objectives}
+
+Which files usually change together? Does another branch touch them? How often does the deployed code run? Answering these questions requires linking the evidence from Chapter~\ref{ch:background} to the same entities while retaining each observation's revision and time period.
+
+The replication in Section~\ref{sec:verification-ai} also shows why a measurement must be traceable. The saved breakdown shows that logging rules alone accounted for 41 of the 52 security-flagged Qwen Java samples. CodeSkyline therefore preserves the origin and coverage of observations alongside aggregate values.
+
+\subsection{Logical architecture}
+\label{sec:logical-architecture}
+
+The Context Model connects acquisition, analysis and the components that use the results (Figure~\ref{fig:logical-architecture}). It stores identities, evidence references and results. Engines retrieve source files on demand and compute metrics.
+
+\begin{figure}[!htbp]
+  \centering
+  \input{figures/logical_architecture}
+  \caption{Logical architecture of CodeSkyline. Solid arrows show requests and data flow. The dashed arrow marks the Semantic LLM's dependency on the map supplied by the Context Model.}
+  \label{fig:logical-architecture}
+\end{figure}
+
+\clearpage
+\begin{table}[!htbp]
+  \centering
+  \caption{Core responsibilities and optional capabilities in the proposed architecture.}
+  \label{tab:architecture-roles}
+  \small
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\linewidth}{@{}P{2.9cm}YY@{}}
+    \toprule
+    \textbf{Area} & \textbf{Core responsibility} & \textbf{Optional capabilities} \\
+    \midrule
+    Acquisition & Collect commits, branches, pull requests, reviews and continuous integration (CI) results. & Import Jira tickets, epics and status changes. Collect sampled traces and metrics tagged with the deployed commit. \\
+    Context Model & Resolve identities, retain evidence references and results, and register metric definitions. & Store custom formulas and their dependencies in the metric catalog. \\
+    Analysis engines & Compute code and history metrics, map features and combine measurements. & Analyze telemetry, enrich feature links with Jira, infer annotations and evaluate custom formulas. \\
+    Judgment & Forecast clashes, score health with default weights and apply default review rules. & Use ticket relationships in forecasts, calibrate weights per repository and apply organization-specific rules. \\
+    Presentation & Build city scenes, deliver review comments and CI statuses, and explain findings using a user-supplied LLM key. & Provide managed LLM access and share context with developer tools through the Model Context Protocol (MCP). \\
+    Governance & Control access to project data and operations. & Apply organization-wide policies for contributor data, audit operations and set budgets for collection overhead, data volume and token use. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Architectural principles}
+\label{sec:architecture-principles}
+
+Optional capabilities in Table~\ref{tab:architecture-roles} use the same interfaces as the core components. The following rules apply in either configuration.
+
+\paragraph{Shared identity and revision.}
+Engines exchange evidence exclusively through the Context Model. Consumers obtain identifiers, structure and metric values from the same model. A query may target any known commit, including the head of an open branch. If a branch advances, its earlier measurements remain associated with the commit that was analyzed.
+
+\paragraph{One definition per metric version.}
+The Context Model records each metric's definition, unit, scope and version. Domain engines calculate their own measures. Metric Composition evaluates formulas over those results. The city view and review integrations retrieve the same stored value and can trace it to its inputs.
+
+\paragraph{Independent judgments.}
+Past CI failures and bug-fix commits can inform the weights of a repository's health score. A policy gate uses the score alongside findings and metric changes. Adjusting a gate threshold leaves the score unchanged.
+
+\paragraph{LLM access.}
+To limit input tokens, the Semantic LLM reads only the feature map from the Context Model and writes its annotations back. It receives no source code. The presentation layer's LLM explainer has read-only access and cites the evidence behind its answers.
+
+\paragraph{Explicit coverage.}
+The core workflow requires only repository data. Without Jira, a clash forecast can still use file overlap and historical coupling. Without telemetry, traffic remains unknown. A missing observation cannot establish zero traffic.
+
+% Insert Acquisition and Context Model subsections here as they become available.
+\input{ch3_analysis_engines}
+% Insert Judgment, Presentation and Governance before the system-wide example.
+\input{ch3_design_scenario}

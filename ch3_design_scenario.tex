@@ -1,0 +1,26 @@
+\clearpage
+\subsection{From historical coupling to a review decision}
+\label{sec:clash-example}
+
+The conflict awareness tools discussed in \headingref{sec:conflict} motivate an early warning for concurrent work. Consider two open pull requests in \texttt{shop} with base commit \texttt{c80}. Branch A changes sign-in logic in \texttt{AuthService.java}. Branch B changes token handling in \texttt{TokenManager.java}. A file-overlap check finds no shared path.
+
+The repository connector supplies both head commits and their changes relative to the base. The Context Model resolves file identities across renames. In an illustrative file-level run ending at the base, four of ten commits touching \texttt{AuthService.java} also touched \texttt{TokenManager.java}. The History engine reports directional coupling of $4/10=40\%$ and retains the supporting commit references. The module-level result in Appendix~\ref{app:engine-formats} uses a different scope and cannot establish this file-level relationship.
+
+The Judgment layer could recommend a joint review. A city view would highlight the two files, and a pull request comment could link to the four shared commits. The 40\% describes past co-change frequency. It gives no probability of a future merge conflict. The warning identifies the exact pair of heads and must be reassessed when either changes.
+
+\subsection{Evaluation plan}
+\label{sec:evaluation-plan}
+
+\paragraph{Two outcomes for concurrent changes.}
+At the first observation of each pair of open pull requests sharing a target branch, freeze the base, both heads and all evidence then available. Replay a merge of those heads in isolation to label textual conflicts. Independently ask reviewers blinded to the forecast whether the edits require coordination, including pairs with disjoint paths. Record disagreements and adjudicate them. A pair can merge cleanly and still warrant a joint review.
+
+Use earlier pairs for tuning and later pairs for evaluation. Keep pull requests from appearing in both sets and report how many pairs lack reconstructible heads. Compare precision and recall against file overlap for each outcome. Report the alert count, outcome prevalence and coordination recall on disjoint paths so that the value of historical coupling is visible.
+
+\paragraph{Feature links and explanations.}
+Have reviewers independently map held-out features to files and functions using requirements and code. Keep their labels out of the input graph. Compare precision and recall with and without scenario evidence, including features without predicted links. Check generated claims against the reviewed evidence and report unsupported claims and abstentions separately.
+
+\paragraph{Developer comprehension.}
+Compare the city view with a two-dimensional dashboard showing the same evidence. Counterbalance task order and measure time and accuracy when developers locate a dependency or identify architectural decay. This tests the comprehension gap identified in \headingref{sec:dyn-gaps}.
+
+\paragraph{Traffic and storage.}
+Compare sampled and complete traces under the same workload. Measure error in traffic share, error rate and tail latency under uniform and error-biased sampling. Require a justified estimator for population claims. Replay identical revisions against a retained checkout, on-demand fetching and a bounded content cache. Compare stored bytes, transfer volume and elapsed time with cold and warm caches.

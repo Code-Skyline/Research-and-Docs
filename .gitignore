@@ -1,5 +1,8 @@
 .idea/
 *.aux
-*.fdb_laatexmk
+*.fdb_latexmk
 *.fls
 *.log
+/build/
+/.omc/
+.vscode

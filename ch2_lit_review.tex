@@ -21,7 +21,7 @@
 \label{sec:metrics}
 \label{sec:lit-review}
 
-This section reviews the code metrics and analysis techniques that can feed CodeSkyline. It first surveys the known metrics: static metrics (Section~\ref{sec:static-metrics}), the empirical evidence on how well they work (Section~\ref{sec:empirical}), dynamic metrics (Section~\ref{sec:dynamic-metrics}) and repository-history metrics (Section~\ref{sec:repo}). It then reviews the automated analysis techniques (Section~\ref{sec:techniques}), including proactive conflict awareness (Section~\ref{sec:conflict}). Section~\ref{sec:ai-metrics} then examines how LLM code generation changes the validity of these metrics and which new metrics have been proposed. Section~\ref{sec:metrics-summary} summarizes the findings and what they imply for CodeSkyline.
+This section reviews the code metrics and analysis techniques that can feed CodeSkyline. Section~\ref{sec:code-metrics} surveys static, dynamic and repository-history metrics and the evidence for their usefulness. It then reviews the automated analysis techniques (Section~\ref{sec:techniques}), including proactive conflict awareness (\headingref{sec:conflict}). Section~\ref{sec:ai-metrics} then examines how LLM code generation changes the validity of these metrics and which new metrics have been proposed. Section~\ref{sec:metrics-summary} summarizes the findings and what they imply for CodeSkyline.
 
 % ==================================================================
 \subsection{Code Metrics}
@@ -297,13 +297,14 @@ Table~\ref{tab:static-vs-dynamic} summarizes how the two families trade off.
 
 For detecting concurrent edits, Maddila et al.~\cite{maddila2022} describe ConE, which flags active pull requests that edit the same files and runs in under four seconds, making it a cheap baseline. More precise approaches, such as semantic interference checks based on program slicing (about 18 seconds per unit) and speculative merging of teammates' branches in a background build, are accurate but too costly to run on every branch pair.
 
-\medskip\noindent\textbf{Proactive Conflict Awareness}\label{sec:conflict}\par\nobreak\smallskip
+\subsubsection{Proactive Conflict Awareness}
+\label{sec:conflict}
 Several research systems warn developers about conflicting changes before these are merged. Palantir~\cite{palantir} raises awareness across developers' workspaces by showing which artifacts others are changing and how large those changes are. Crystal~\cite{crystal} and WeCode~\cite{wecode} take a more active approach: they merge developers' changes speculatively in the background and build and test the result, so that textual, build and test conflicts are reported early. Cassandra~\cite{cassandra} addresses the problem at the planning level, proposing an order of tasks that minimizes the expected conflicts. Section~\ref{sec:positioning} positions our proposed system relative to these systems.
 % ------------------------------------------------------------------
 \subsection{Code Metrics in AI-Assisted Software Engineering}
 \label{sec:ai-metrics}
 
-The metrics reviewed so far were designed for human-written procedural and object-oriented code. Large language models (LLMs) and agentic coding workflows now generate a growing share of code, and recent empirical studies show that this changes both how code evolves and how well classical metrics describe it~\cite{matias2026,gurgul2026,molison2025,becha2026,takerngsaksiri2025,xu2025}. This section reviews the effect of LLM code generation on software engineering (Section~\ref{sec:ai-impact}), which classical metrics remain relevant (Section~\ref{sec:ai-relevance}), the new metrics proposed for AI-assisted workflows (Section~\ref{sec:ai-novel}), complexity as perceived by a model (Section~\ref{sec:lmcc}), whether LLMs themselves perform static analysis (Section~\ref{sec:llm-sa}) and other findings (Section~\ref{sec:ai-other}).
+The metrics reviewed so far were designed for human-written procedural and object-oriented code. Large language models (LLMs) and agentic coding workflows now generate a growing share of code, and recent empirical studies show that this changes both how code evolves and how well classical metrics describe it~\cite{matias2026,gurgul2026,molison2025,becha2026,takerngsaksiri2025,xu2025}. This section examines how LLMs affect software engineering, which classical metrics remain useful, what new measures capture and how models assess code complexity and perform static analysis.
 
 \subsubsection{Impact of LLM Code Generation on Software Engineering}
 \label{sec:ai-impact}
@@ -315,7 +316,7 @@ Generative AI has changed development velocity, maintenance patterns and code ev
 \begin{itemize}[nosep]
   \item \textbf{Code churn and duplication.} Heavily AI-assisted codebases show faster churn, i.e., a higher ratio of added and deleted lines relative to modified lines, and more replacement of code rather than surgical refactoring~\cite{harding2024}.
   \item \textbf{Maintainability decay.} AI additions often lack architectural cohesion, leading to local code smells, implicit coupling and growing technical debt over successive release cycles~\cite{matias2026,molison2025}.
-  \item \textbf{Defect and security profiles.} AI-generated functions are shorter and simpler than human-written ones, but more vulnerable: in a study of about 507k functions, 3\% of human-written Java samples were vulnerable against 6.1--19.6\% for three LLMs~\cite{cotroneo2025}. Edge-case vulnerabilities, improper error handling and security flaws are more frequent than in peer-reviewed human code.
+  \item \textbf{Defect and security profiles.} Cotroneo et al.~\cite{cotroneo2025} found that AI-generated functions were shorter and less complex on average. Their security scanner flagged 3\% of human-written Java samples and 6.1--19.6\% of samples from three language models. Section~\ref{sec:verification-ai} examines whether these trends hold for newly generated code.
   \item \textbf{Prompting does not fix security.} Across 200 tasks, five LLMs and four languages, no prompt style significantly reduced the share of vulnerable tasks (1.5--9.5\%) or the vulnerabilities per line. Security-heavy prompts added 16--22\% more code~\cite{kharma2026}.
   \item \textbf{Regression drift.} Coding agents often break existing behavior when extending a codebase over successive iterations~\cite{chen2026}.
 \end{itemize}
@@ -336,7 +337,7 @@ The standard remedies are static quality gates in CI/CD, regression suites that 
     Tokens per function           & Lower ($-64$); cheaper to read                           & Better \\
     Vocabulary (unique tokens)    & Lower; more repetitive, template-like code               & Mixed \\
     Lint defects                  & Depends on the model; one rule skews totals              & Mixed \\
-    Security vulnerabilities      & Higher: Java 3\% (human) vs.\ 6.1--19.6\% (AI)           & Worse \\
+    Security flags                & Higher: Java 3\% (human) vs.\ 6.1--19.6\% (AI)           & Worse \\
     Code size under security prompts & 16--22\% more code, no security gain                  & Worse \\
     Vulnerabilities per line      & No significant change across prompts                     & Neutral \\
     \bottomrule
@@ -394,7 +395,7 @@ Table~\ref{tab:ai-relevance} rates the relevance of each metric family in AI-ass
 \subsubsection{Novel Metrics for AI-Assisted Workflows}
 \label{sec:ai-novel}
 
-Several metrics have been proposed specifically for AI-generated code and coding agents (Table~\ref{tab:ai-novel}). \textbf{EvoScore} and the \textbf{Zero-Regression Rate (ZRR)} evaluate agents over successive changes to a codebase under continuous integration~\cite{chen2026}. \textbf{PreMaQ} predicts the quality of code before it is generated, from the model's prefill activations~\cite{wakamatsu2026}. The \textbf{Error-Masking Index} targets a typical AI shortcut: suppressing exceptions instead of handling them. \textbf{LM-CC} measures complexity as the model perceives it and is described in Section~\ref{sec:lmcc}~\cite{xie2026}.
+Several metrics have been proposed specifically for AI-generated code and coding agents (Table~\ref{tab:ai-novel}). \textbf{EvoScore} and the \textbf{Zero-Regression Rate (ZRR)} evaluate agents over successive changes to a codebase under continuous integration~\cite{chen2026}. \textbf{PreMaQ} predicts the quality of code before it is generated, from the model's prefill activations~\cite{wakamatsu2026}. The \textbf{Error-Masking Index} targets a typical AI shortcut: suppressing exceptions instead of handling them. \hyperref[sec:lmcc]{\textbf{LM-CC}} measures complexity as the model perceives it~\cite{xie2026}.
 
 % TODO (verify): the source report gives no paper for ZRR and the
 % Error-Masking Index; confirm their origin before submission.
@@ -419,7 +420,7 @@ Several metrics have been proposed specifically for AI-generated code and coding
 \subsubsection{Code Complexity from the Model's Perspective: LM-CC}
 \label{sec:lmcc}
 
-Classical complexity metrics measure how hard code is for humans. Xie et al.~\cite{xie2026} ask how hard code is for LLMs, which read code as a sequence of tokens rather than as control flow. They tested cyclomatic complexity, cognitive complexity, Halstead complexity and the Maintainability Index against the performance of an LLM (DeepSeek-V3) on three tasks: fixing bugs, translating Python to C, and predicting a program's output. At first the classical metrics seemed to predict when the model would struggle. But longer code is both harder and scores higher on these metrics, so the authors compared programs of similar length. Most metrics then stopped predicting LLM success: they had mainly been measuring code length, not real complexity. This agrees with the human-expert result of Section~\ref{sec:empirical}, where a simple LOC rule nearly matched the best tools~\cite{borg2024}.
+Classical complexity metrics measure how hard code is for humans. Xie et al.~\cite{xie2026} ask how hard code is for LLMs, which read code as a sequence of tokens rather than as control flow. They tested cyclomatic complexity, cognitive complexity, Halstead complexity and the Maintainability Index against the performance of an LLM (DeepSeek-V3) on three tasks: fixing bugs, translating Python to C, and predicting a program's output. At first the classical metrics seemed to predict when the model would struggle. But longer code is both harder and scores higher on these metrics, so the authors compared programs of similar length. Most metrics then stopped predicting LLM success: they had mainly been measuring code length, not real complexity. This agrees with the human-expert result of \headingref{sec:empirical}, where a simple LOC rule nearly matched the best tools~\cite{borg2024}.
 
 \textbf{LM-CC} is computed in three steps:
 \begin{enumerate}[nosep]
@@ -543,7 +544,7 @@ Finally, the literature carries an important caution for the project's goal of a
 \subsection{Dynamic Analysis and Runtime Observability}
 \label{sec:dyn-lit}
 
-This section reviews the research and engineering literature on dynamic analysis, that is, the study of software through observation of its execution, and on the observability infrastructure that makes such observation practical in production. It complements the metric-oriented treatment of dynamic analysis in Section~\ref{sec:dynamic-metrics} and the techniques summarized in Section~\ref{sec:techniques} by asking how runtime behavior is collected, correlated, standardized and visualized.
+This section reviews the research and engineering literature on dynamic analysis, that is, the study of software through observation of its execution, and on the observability infrastructure that makes such observation practical in production. It complements the metric-oriented treatment of dynamic analysis in \headingref{sec:dynamic-metrics} and the techniques summarized in Section~\ref{sec:techniques} by asking how runtime behavior is collected, correlated, standardized and visualized.
 
 % ------------------------------------------------------------------
 \subsection{Introduction and Scope}
@@ -605,7 +606,7 @@ For CodeSkyline, the paper provides a conceptual template. The platform also nee
 \subsubsection{Requirements for Dynamic Metrics}
 \label{sec:dyn-metric-reqs}
 
-Where Eisenbarth et al. ask which code implements a behavior, Dufour, Driesen, Hendren and Verbrugge~\cite{dufour2002} ask how to quantify behavior. The metric families and definitions of the report are catalogued in Section~\ref{sec:dynamic-metrics} (Table~\ref{tab:dynamic}); this subsection concentrates on what makes a runtime metric good and on the architecture used to compute it. Their report is aimed at compiler and runtime-system developers, but its discussion applies to any measurement-driven tool. They observe that many published benchmark descriptions rely on static measurements such as lines of code or number of methods, probably because those are easy to compute, and argue that such numbers say little about how a program behaves when it runs.
+Where Eisenbarth et al. ask which code implements a behavior, Dufour, Driesen, Hendren and Verbrugge~\cite{dufour2002} ask how to quantify behavior. The metric families and definitions of the report are catalogued in \headingref{sec:dynamic-metrics} (Table~\ref{tab:dynamic}); this subsection concentrates on what makes a runtime metric good and on the architecture used to compute it. Their report is aimed at compiler and runtime-system developers, but its discussion applies to any measurement-driven tool. They observe that many published benchmark descriptions rely on static measurements such as lines of code or number of methods, probably because those are easy to compute, and argue that such numbers say little about how a program behaves when it runs.
 
 The authors set four requirements for a dynamic metric.
 
@@ -817,7 +818,7 @@ This subsection turns the review into consequences for CodeSkyline: first the de
 \subsubsection{Implications for the Design}
 \label{sec:dyn-design}
 
-The review suggests four design principles for CodeSkyline's dynamic component, to be elaborated in the design chapter. They follow from the discussion above, and the gaps that remain open despite them are analyzed in Section~\ref{sec:dyn-gaps}.
+The review suggests four design principles for CodeSkyline's dynamic component, to be elaborated in the design chapter. They follow from the discussion above, and the gaps that remain open despite them are analyzed in \headingref{sec:dyn-gaps}.
 
 \begin{enumerate}[nosep]
   \item \textbf{Standard transport.} Accept telemetry in OpenTelemetry format through a Collector-based topology, and provide adapters for other sources, as the Kieker bridge does~\cite{yakhin2026,reichelt2024}.

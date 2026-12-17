@@ -1,0 +1,34 @@
+\clearpage
+\subsubsection{Evidence access and retention}
+\label{sec:evidence-access}
+
+A request names the evidence for a run. The engine still needs the actual records before it can calculate a result. The proposed Context Model exposes the reads in Table~\ref{tab:evidence-reads}. It can satisfy a read from retained records or ask the appropriate acquisition connector to fetch the data. These operations describe the information each consumer needs and leave the choice of API and storage technology open.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Proposed reads through the Context Model. The request fixes the repository and revision. Reads also require authorization for any related files, cohorts or earlier revisions.}
+  \label{tab:evidence-reads}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}P{3.1cm}Y@{}}
+    \toprule
+    \textbf{Consumer and read} & \textbf{Evidence returned} \\
+    \midrule
+    Static\newline\texttt{readSource} & Resolve the target to a path, blob identifier and optional declaration. Stream the verified contents. Fetch referenced files, symbol mappings and build manifests at the same revision as needed. \\
+    History\newline\texttt{readChanges} & Return commit and parent IDs, authors, changed paths, renames, line counts by file, review events and cohort membership for the range. Supply starting file sizes in lines when available. \\
+    Runtime\newline\texttt{readWindow} & Return deployment and entity mappings, sampled spans with parent links, timing, outcomes, sampling policy and collection gaps for the requested interval and cohort. \\
+    Feature Map\newline\texttt{readLinks} & Resolve evidence references to feature labels, changed line ranges, symbol indexes and scenario tags with execution footprints at this revision. \\
+    Semantic LLM\newline\texttt{readMap} & Return only the selected graph edges, their endpoints and short labels. The model cannot invoke source or evidence retrieval. \\
+    Metric Composition\newline\texttt{readInputs} & Return the specified formula version, bound values, units, coverage and the originating requests needed to check scope. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{What persists.}
+The Git host remains the source of file contents. CodeSkyline retains revision and entity identifiers, paths and blob references, compact change records, versioned definitions, results and provenance. Source text, parsed trees, full diffs and raw traces stay out of the persistent analysis records. Findings retain rule IDs and locations. Diagnostics exclude source excerpts.
+
+\paragraph{Cost and replay.}
+The Static engine can reuse a blob within a run and discard it when the run ends. A project-wide check may still need a temporary checkout. Repeated downloads can increase latency and transfer costs. The design should be evaluated using retained bytes, bytes fetched and analysis time per revision before enabling a longer-lived cache.
+
+\paragraph{Unavailable evidence.}
+A deleted branch may leave a commit unreachable, and the telemetry provider may expire a window. Stored results remain identifiable, but a fresh analysis requires the original evidence. A connector must report gaps or access failures. It must never substitute the latest revision or treat absent evidence as zero.
