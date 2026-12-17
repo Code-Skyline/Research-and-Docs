@@ -1,1 +1,5 @@
 .idea/
+*.aux
+*.fdb_laatexmk
+*.fls
+*.log
