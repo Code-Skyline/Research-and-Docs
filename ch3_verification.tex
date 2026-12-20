@@ -9,7 +9,7 @@ We revisit the human and generated code comparisons from Chapter~\ref{ch:backgro
 \subsection{Human-written and AI-generated code}
 \label{sec:verification-ai}
 
-Cotroneo, Improta and Liguori~\cite{cotroneo2025} compared human and generated implementations of 285,249 Python and 221,795 Java tasks. Do the reported differences in function length, complexity and warning rates persist when two models solve the same tasks again? We compare each model with human code and with the authors' outputs on matched tasks.
+In \textbf{Human-Written vs.\ AI-Generated Code: A Large-Scale Study of Defects, Vulnerabilities, and Complexity}, Cotroneo, Improta and Liguori~\cite{cotroneo2025} compared human and generated implementations of 285,249 Python and 221,795 Java tasks. Do the reported differences in function length, complexity and warning rates persist when two models solve the same tasks again? We compare each model with human code and with the authors' outputs on matched tasks.
 
 \subsubsection{Sample construction and generation}
 
@@ -91,13 +91,198 @@ Table~\ref{tab:scan-errors} reports the limitations of the saved scanner outputs
 
 The defect scanner failure counts include Python fatal errors and timeouts, and Java processing errors. The pipeline classified Python syntax errors separately as invalid outputs. A zero in the table therefore gives no guarantee of full coverage or functional correctness. The sample supplied no task-level functional tests.
 
-\paragraph{Available records.}
-The project repository~\cite{codeskyline_replication} contains the generation and evaluation scripts, the comparison file \texttt{fresh\_200\_comparison.json} and the run summary \texttt{FRESH\_200\_REPORT.md}. The script records each model revision in a manifest at startup. Each batch uses a seed of 42 plus its first request's one-based index. Our retained copy lacks those manifests, raw Colab responses, scanner reports and the rule snapshot. We can check the arithmetic from the summaries, but cannot reconstruct the exact revisions, batch boundaries or individual matches.
-
-\subsubsection{Limitations and implications for CodeSkyline}
+\subsubsection{Limitations}
 
 The sample has no documented guarantee of representativeness. A single response per task cannot measure generation variability. Differences in decoding, quantization and prompt layout limit attribution to model choice. The authors' original cleanup procedure and historical tool settings were unavailable. Our extraction retained helpers and usage examples, which may change both function averages and logging counts. The summaries also lack detected function counts, so we cannot quantify how much helper functions affected the means.
 
-CodeSkyline should retain rule identifiers for filtering, a status per target and analyzer for coverage, and a run manifest linking results to versioned inputs and settings. The missing Colab manifests illustrate why those links matter. A manifest can explain a stored result even when the original inputs have expired and a rerun is impossible.
+\subsection{Complexity-guided feedback for code generation}
+\label{sec:verification-complexity}
 
-% Add the other two paper verifications here as sibling subsections.
+In \textbf{Enhancing LLM-Based Code Generation with Complexity Metrics: A Feedback-Driven Approach}, Sepidband, Taherkhani, Wang and Hemmati~\cite{sepidband2025} tested whether static complexity metrics predict if LLM-generated code passes unit tests (RQ1), how those metrics differ between passed and failed outputs (RQ2), and whether prompting an LLM to alter the five most predictive metrics improves Pass@1 on its own (RQ3) and atop the Reflexion agent (RQ4). They evaluated 53 metrics across HumanEval, MBPP-sanitized, LeetCode and BigCodeBench-Hard using GPT-4o, GPT-3.5 Turbo, Llama~3.1 and GPT-o3 mini. We replicate RQ1--RQ3 on HumanEval and MBPP-sanitized with Llama~3.1 and add Qwen2.5-Coder to test generalization.
+
+\subsubsection{Sample construction and setup}
+
+We used HumanEval (164 Python tasks with detailed docstrings) and MBPP-sanitized (257 test tasks with short one-line prompts, plus 120 training tasks used for metric selection). Both provide reliable official test suites and directly test the paper's contrast between HumanEval and MBPP. We excluded LeetCode and BigCodeBench-Hard because of environment and API costs.
+
+We tested Llama~3.1, the only open-weight model in the original study~\cite{sepidband2025}, for a direct comparison. We also added Qwen2.5-Coder to check whether the findings hold on a code-specialized model whose HumanEval Pass@1 (0.921) resembles the paper's GPT-4o baseline (0.89). Table~\ref{tab:complexity-baselines} reports baseline Pass@1 rates and failure counts, which also equal the accuracy of always predicting ``pass.''
+
+\begin{table}[htbp]
+  \centering
+  \caption{Datasets and baseline Pass@1 rates for RQ1 and RQ2. Pass@1 equals the accuracy of the majority-class baseline (always predicting ``pass'').}
+  \label{tab:complexity-baselines}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+    \toprule
+    Dataset & Model & Problems & Pass@1 & Failures \\
+    \midrule
+    HumanEval      & Llama 3.1     & 164 & 0.665 & 55 \\
+    HumanEval      & Qwen2.5-Coder & 164 & 0.921 & 13 \\
+    MBPP-sanitized & Llama 3.1     & 257 & 0.665 & 86 \\
+    MBPP-sanitized & Qwen2.5-Coder & 257 & 0.809 & 49 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+We skipped RQ4 because it builds on RQ3 using closed-weight models (GPT-4o and GPT-o3 mini), the Reflexion agent and BigCodeBench-Hard. The original authors describe its gains over the execution-only baseline as ``relatively minor''~\cite{sepidband2025}. Because our RQ3 control indicates that gains are unrelated to the selected metrics, replicating RQ4 did not justify the API cost.
+
+\subsubsection{Evaluation procedure}
+
+Each solution was scored on the same 53 features as the original study: 18 structural metrics (cyclomatic complexity, Halstead measures, maintainability index, lines of code, nesting, comparisons and related counts) and 35 Python keyword counts. Beyond the original protocol, we added Qwen2.5-Coder, a majority-class baseline, ROC AUC and balanced accuracy, extra classifiers, Benjamini--Hochberg (BH) corrected tests, cross-model agreement checks, a random-metric control arm in RQ3, self-test diagnostics and a cleaned MBPP subset.
+
+For RQ1, we trained classifiers to predict pass/fail across 14 configurations: logistic regression with all features ($C \in \{0.01, 0.1, 1, 10\}$), class-balanced logistic regression ($C=0.1$), L1 selection, RFE ($k=10$), correlation top-10, SHAP top-5 and top-10, single-feature models (LOC only and \texttt{mi\_index} only), random forest (depth~5) and gradient boosting (depth~2). We also tested each of the 18 structural metrics individually with BH correction. For RQ2, we computed standardized median differences (failed minus passed) and applied BH correction alongside a cross-model rank correlation check.
+
+For RQ3, code that failed LLM-generated internal tests entered regeneration for three iterations (two on the cleaned MBPP subset) under three arms: \emph{Baseline} (plain regeneration), \emph{Complexity} (alter the top five SHAP-selected metrics) and \emph{Random} (alter five non-SHAP metrics). Final Pass@1 was evaluated against the official dataset test suites. We also ran a 10-task diagnostic check of Qwen2.5-Coder on HumanEval.
+
+\subsubsection{Results}
+
+\paragraph{RQ1: Predicting Pass@1.}
+No classifier beat the majority-class baseline by more than 0.036 in accuracy (Table~\ref{tab:complexity-rq1}). On HumanEval, AUC across all 14 configurations stayed between 0.27 and 0.61, and zero of the 18 structural metrics reached significance after BH correction. The strongest single metrics were \texttt{comparisons} for Llama~3.1 (AUC 0.577, BH $p=0.47$) and \texttt{CC} for Qwen2.5-Coder (AUC 0.614, BH $p=0.45$). On MBPP-sanitized, AUC ranged from 0.64 to 0.70, indicating a weak signal: 17 of 18 metrics were significant for Llama~3.1 (strongest: \texttt{mi\_index}, AUC 0.679, BH $p=1.7\times10^{-5}$) and 5 of 18 for Qwen2.5-Coder (strongest: \texttt{variables} and \texttt{unique\_words}, AUC 0.671, BH $p=0.0013$). Fewer metrics reached significance for Qwen2.5-Coder because it failed only 49 tasks.
+
+\begin{table}[htbp]
+  \centering
+  \caption{RQ1 summary across 14 classifier configurations and 18 single-metric BH-corrected tests. SHAP-5 mirrors the paper's feature selection.}
+  \label{tab:complexity-rq1}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+    \toprule
+    Dataset & Model & Maj.\ acc. & Best acc. & Best AUC & SHAP-5 acc. & SHAP-5 AUC \\
+    \midrule
+    HumanEval      & Llama 3.1     & 0.665 & 0.665 & 0.602 & 0.618 & 0.481 \\
+    HumanEval      & Qwen2.5-Coder & 0.921 & 0.921 & 0.608 & 0.911 & 0.319 \\
+    MBPP-sanitized & Llama 3.1     & 0.665 & 0.701 & 0.693 & 0.683 & 0.643 \\
+    MBPP-sanitized & Qwen2.5-Coder & 0.809 & 0.813 & 0.695 & 0.804 & 0.649 \\
+    \bottomrule
+  \end{tabular*}
+  \vspace{2pt}
+  \par\noindent\footnotesize Best accuracy setups: LOC only (HE, Llama), several tied at 0.921 (HE, Qwen), \texttt{mi\_index} only (MBPP, Llama), and LR $C=0.01$ (MBPP, Qwen). Best AUC setups: random forest (HE, Llama), \texttt{mi\_index} only (HE, Qwen), LR $C=0.01$ (MBPP, Llama), and corr.\ top-10 (MBPP, Qwen).
+\end{table}
+
+Table~\ref{tab:complexity-rq1-compare} compares the paper's Table~II accuracies for Llama~3.1 with our replication. The paper's HumanEval accuracies barely exceeded its 0.68 baseline Pass@1, and ours never did. Likewise, the paper's headline 0.921 accuracy for GPT-4o on HumanEval lies only 0.031 above its 0.89 Pass@1 rate~\cite{sepidband2025}, reflecting class imbalance rather than strong discrimination. The claim that complexity predicts Pass@1 best on HumanEval and worst on MBPP, with SHAP performing best, is not supported: the dataset ordering is reversed, and the signal on MBPP is weak.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Original study (Table~II~\cite{sepidband2025}) versus replication accuracy for Llama~3.1. Replication Shapley values show top-5 / top-10.}
+  \label{tab:complexity-rq1-compare}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{HumanEval} & \multicolumn{2}{c}{MBPP-sanitized} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Method & Paper & Replication & Paper & Replication \\
+    \midrule
+    No feature selection  & 0.651 & 0.625         & 0.635 & 0.688 \\
+    L1 regularization     & 0.714 & 0.618         & 0.635 & 0.685 \\
+    RFE                   & 0.665 & 0.636         & 0.622 & 0.687 \\
+    Correlation-based     & 0.708 & 0.627         & 0.654 & 0.684 \\
+    Shapley               & 0.689 & 0.618 / 0.635 & 0.662 & 0.683 / 0.691 \\
+    \midrule
+    Pass@1 (majority acc.) & 0.68  & 0.665         & 0.55  & 0.665 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\paragraph{RQ2: Complexity differences between passed and failed code.}
+Statistically significant differences appeared only on MBPP-sanitized. On MBPP, Llama~3.1 and Qwen2.5-Coder agreed on the direction of all 14 nonzero median differences (AUC rank correlation $r=0.66$, $p=0.003$): failed solutions were longer, less maintainable (\texttt{mi\_index}: $-1.07$ and $-0.68$) and used more unique words. On HumanEval, no metric was significant (smallest BH $p=0.45$), and \texttt{LOC} ($-0.20$ versus $+0.51$) and \texttt{mi\_index} ($+0.18$ versus $-0.54$) flipped signs between models, consistent with noise from Qwen2.5-Coder's 13 failures. Table~\ref{tab:complexity-rq2-claims} maps each RQ2 claim to its verdict. Overall, RQ2 is only partly supported, with MBPP showing the strongest rather than weakest differences.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of the original study's RQ2 claims against replication results.}
+  \label{tab:complexity-rq2-claims}
+  \small
+  \begin{tabularx}{\linewidth}{@{}P{4.2cm}YP{2.2cm}@{}}
+    \toprule
+    Paper claim & Replication finding & Verdict \\
+    \midrule
+    HumanEval failures have deeper nesting and more comparisons & Nesting median difference is 0 in both models; \texttt{comparisons} is 0 for Llama~3.1. No metric is significant. & Not supported \\
+    MBPP failures have more unique words and numeric literals & \texttt{unique\_words} is significant in both models; \texttt{numeric\_literals} is significant in Llama~3.1 ($p=0.0007$) and borderline in Qwen2.5-Coder ($p=0.051$). & Mostly supported \\
+    MBPP shows the fewest differences & MBPP shows the largest standardized median differences (up to 1.10 versus 0.63 on HumanEval) and the only significant ones. & Reversed \\
+    Failed code is generally more complex & Holds on MBPP for both models; mixed and noisy on HumanEval. & Partly supported \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{RQ3: Complexity feedback versus plain and random regeneration.}
+Tables~\ref{tab:complexity-rq3} and~\ref{tab:complexity-rq3-outcomes} report Llama~3.1 Pass@1 across iterations and task-level churn. On HumanEval, iteration-3 accuracy (0.7377 with complexity feedback versus 0.7134 for plain regeneration) closely matches the paper's iteration-3 scores (0.74 versus 0.71~\cite{sepidband2025}). However, the random-metric control reached the exact same 0.7377 and fixed the same 15 tasks (breaking one). Prompting the model to alter five arbitrary metrics worked just as well as altering the top five SHAP-selected metrics, indicating that the gain comes from encouraging solution diversity rather than from predictive complexity guidance.
+
+On the full MBPP-sanitized test set, every arm lost accuracy relative to iteration~0 because noisy self-tests pushed working code into regeneration (next subsection). On the 87-task strict subset, complexity feedback led baseline by four tasks and random feedback by three, differences too small to rule out chance (exact sign tests $p=0.125$ and $p=0.25$). In the partial 10-task HumanEval diagnostic on Qwen2.5-Coder, baseline and complexity arms behaved identically (both fixed task~8), offering no evidence of a metric-specific effect.
+
+\begin{table}[htbp]
+  \centering
+  \caption{RQ3 Pass@1 by iteration on official tests for Llama~3.1. Comp.\ denotes the complexity-feedback arm; base.\ denotes plain regeneration.}
+  \label{tab:complexity-rq3}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+    \toprule
+    Dataset ($n$) & Iter. & Baseline & Random & Complexity & Comp.\ $-$ base. & Comp.\ $-$ random \\
+    \midrule
+    HumanEval (164)  & 0 & 0.6525 & 0.6525 & 0.6525 & $+0.0000$ & $+0.0000$ \\
+                     & 1 & 0.6949 & 0.7195 & 0.7134 & $+0.0186$ & $-0.0061$ \\
+                     & 2 & 0.7134 & 0.7316 & 0.7377 & $+0.0242$ & $+0.0061$ \\
+                     & 3 & 0.7134 & 0.7377 & 0.7377 & $+0.0242$ & $+0.0000$ \\
+    \midrule
+    MBPP, all (257)  & 0 & 0.6654 & 0.6654 & 0.6654 & $+0.0000$ & $+0.0000$ \\
+                     & 1 & 0.6304 & 0.4942 & 0.5409 & $-0.0895$ & $+0.0467$ \\
+                     & 2 & 0.6070 & 0.4708 & 0.5564 & $-0.0506$ & $+0.0856$ \\
+                     & 3 & 0.6070 & 0.4397 & 0.5409 & $-0.0661$ & $+0.1012$ \\
+    \midrule
+    MBPP, strict (87)& 0 & 0.8276 & 0.8276 & 0.8276 & $+0.0000$ & $+0.0000$ \\
+                     & 1 & 0.8276 & 0.8276 & 0.8621 & $+0.0345$ & $+0.0345$ \\
+                     & 2 & 0.8276 & 0.8391 & 0.8736 & $+0.0460$ & $+0.0345$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tasks entering the loop, fixed and broken (baseline / random / complexity), and comparison of initial-to-final Pass@1 with Table~III of~\cite{sepidband2025}.}
+  \label{tab:complexity-rq3-outcomes}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrlr@{}}
+    \toprule
+    Dataset & In loop & Fixed & Broken & Paper iter.\ 0$\to$5 & Rep.\ iter.\ 0$\to$last \\
+    & & (b / r / c) & (b / r / c) & (comp.\ / base.) & (comp.\ / base.\ / rand.) \\
+    \midrule
+    HumanEval    &  63 & 10 / 15 / 15 &  0 /  1 /  1 & 0.68$\to$0.75 / 0.71 & 0.653$\to$0.738 / 0.713 / 0.738 \\
+    MBPP, all    & 169 &  9 /  5 /  7 & 24 / 63 / 39 & 0.55$\to$0.60 / 0.59 & 0.665$\to$0.541 / 0.607 / 0.440 \\
+    MBPP, strict &  20 &  2 /  2 /  5 &  2 /  1 /  1 & ---                  & 0.828$\to$0.874 / 0.828 / 0.839 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\subsubsection{Self-test validity and reproducibility}
+
+Comparing the LLM-generated internal tests against the official dataset test suites at iteration~0 explains the MBPP collapse (Table~\ref{tab:complexity-selftests}). On full MBPP-sanitized, 101 of 257 verdicts (39\%) were wrong: 92 valid solutions were wrongly flagged as failing and sent into regeneration, where the loop broke 24--63 working solutions while fixing only 5--9. On HumanEval, only 10 of 164 verdicts (6\%) disagreed. Filtering MBPP down to 87 tasks with valid assertions reduced wrong verdicts to 7 of 87 (8\%), isolating the feedback loop from broken tests.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{LLM-generated internal self-test verdicts versus official dataset verdicts at iteration~0 for Llama~3.1.}
+  \label{tab:complexity-selftests}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+    \toprule
+    Dataset & Both pass & Test pass, & Test fail, & Both fail & Wrong verdicts \\
+    & & true fail & true pass & & \\
+    \midrule
+    HumanEval           & 99 & 2 &  8 & 55 &  10/164 (6\%) \\
+    MBPP, all tasks     & 79 & 9 & 92 & 77 & 101/257 (39\%) \\
+    MBPP, strict subset & 66 & 1 &  6 & 14 &   7/87 (8\%) \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+Note that the separate RQ3 run on HumanEval started from a baseline Pass@1 of 0.6525 (57 true failures), two tasks below Table~\ref{tab:complexity-baselines}'s 0.665 (55 failures). All counts within Tables~\ref{tab:complexity-rq3}--\ref{tab:complexity-selftests} are internally consistent: for example, on HumanEval, 107 initial passes plus 15 fixed minus 1 broken yields 121/164 (0.7378) for both random and complexity arms.
+
+\subsubsection{Limitations}
+
+This replication covers two of the four original benchmarks (excluding LeetCode and BigCodeBench-Hard) and skips RQ4. Llama~3.1 ran for three iterations (two on the strict MBPP subset) rather than five, and Qwen2.5-Coder on RQ3 is limited to a 10-task diagnostic run. Sample sizes are modest for edge subsets: only 13 Qwen2.5-Coder failures on HumanEval and 20 tasks entering the strict MBPP loop limit statistical power. Standardized median differences for RQ2 were read from plots, so small rounding differences are possible. Finally, the paper's 9.09\% versus 7.27\% MBPP improvement on Llama~3.1~\cite{sepidband2025} could not be reproduced cleanly because of the high self-test error rate.
+
+% Add any remaining paper verification here as a sibling subsection, before Implications for CodeSkyline.
+
+\subsection{Implications for CodeSkyline}
+\label{sec:verification-implications}
+
+Taken together, the two replications point to concrete requirements for how CodeSkyline records evidence and interprets metrics.
+
+From the comparison of human-written and AI-generated code (Section~\ref{sec:verification-ai}), CodeSkyline should retain rule identifiers for filtering, a status per target and analyzer for coverage, and a run manifest linking results to versioned inputs and settings. A manifest can explain a stored result even when the original inputs have expired and a rerun is impossible.
+
+From the complexity-guided feedback replication (Section~\ref{sec:verification-complexity}), four further design lessons follow. First, static complexity scores should not be presented as correctness predictors unless evaluated against a majority-class baseline with discrimination metrics such as AUC and balanced accuracy. Second, empirical quality findings are dataset-dependent---here, the HumanEval and MBPP relationships reversed---so metrics must be interpreted alongside repository and task context. Third, proxy checks such as LLM-generated self-tests must be kept separate from authoritative test verdicts, with their error rates exposed before driving automated edits or gates. Fourth, claims that targeted metric feedback outperforms plain regeneration require a non-targeted control arm such as random-metric selection.

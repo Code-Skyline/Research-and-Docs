@@ -1,0 +1,139 @@
+\contentsline {chapter}{\numberline {1}Introduction}{2}{chapter.1}%
+\contentsline {chapter}{\numberline {2}Background and Related Work}{3}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Literature Review}{3}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Code Metrics}{3}{subsection.2.1.1}%
+\contentsline {subsubsection}{Static Code Metrics}{3}{section*.2}%
+\contentsline {subsubsection}{Empirical Evidence on Static Metrics}{6}{section*.3}%
+\contentsline {subsubsection}{Dynamic Code Metrics}{7}{section*.4}%
+\contentsline {subsubsection}{Repository-History Metrics}{8}{section*.5}%
+\contentsline {subsection}{\numberline {2.1.2}Code Analysis Techniques}{8}{subsection.2.1.2}%
+\contentsline {subsubsection}{Proactive Conflict Awareness}{9}{section*.6}%
+\contentsline {subsection}{\numberline {2.1.3}Code Metrics in AI-Assisted Software Engineering}{9}{subsection.2.1.3}%
+\contentsline {subsubsection}{Impact of LLM Code Generation on Software Engineering}{10}{section*.7}%
+\contentsline {subsubsection}{Relevance of Classical Metrics to AI-Generated Code}{10}{section*.8}%
+\contentsline {paragraph}{Relative code churn.}{10}{section*.9}%
+\contentsline {paragraph}{Cyclomatic complexity.}{11}{section*.10}%
+\contentsline {paragraph}{Halstead metrics and the Maintainability Index.}{11}{section*.11}%
+\contentsline {paragraph}{Static rule compliance.}{11}{section*.12}%
+\contentsline {subsubsection}{Novel Metrics for AI-Assisted Workflows}{12}{section*.13}%
+\contentsline {subsubsection}{Code Complexity from the Model's Perspective: LM-CC}{12}{section*.14}%
+\contentsline {subsubsection}{Do Code LLMs Perform Static Analysis?}{13}{section*.15}%
+\contentsline {subsubsection}{Other Findings}{13}{section*.16}%
+\contentsline {subsection}{\numberline {2.1.4}Summary and Implications for CodeSkyline}{13}{subsection.2.1.4}%
+\contentsline {subsection}{\numberline {2.1.5}Dynamic Analysis and Runtime Observability}{15}{subsection.2.1.5}%
+\contentsline {subsection}{\numberline {2.1.6}Introduction and Scope}{15}{subsection.2.1.6}%
+\contentsline {subsubsection}{Purpose and Questions}{16}{section*.17}%
+\contentsline {subsubsection}{Roadmap}{16}{section*.18}%
+\contentsline {subsection}{\numberline {2.1.7}Foundations of Dynamic Analysis}{16}{subsection.2.1.7}%
+\contentsline {subsubsection}{Mapping Observed Behavior to Code}{16}{section*.19}%
+\contentsline {subsubsection}{Requirements for Dynamic Metrics}{17}{section*.20}%
+\contentsline {subsection}{\numberline {2.1.8}Techniques for Collecting Runtime Behavior}{18}{subsection.2.1.8}%
+\contentsline {subsubsection}{Dynamic Binary Instrumentation: Valgrind}{18}{section*.21}%
+\contentsline {subsubsection}{Kernel-Level Tracing with eBPF: GAPP}{18}{section*.22}%
+\contentsline {subsubsection}{Discussion: Choosing a Collection Layer}{18}{section*.23}%
+\contentsline {subsection}{\numberline {2.1.9}Distributed Tracing}{18}{subsection.2.1.9}%
+\contentsline {subsubsection}{Dapper}{19}{section*.24}%
+\contentsline {subsubsection}{DeepFlow}{19}{section*.25}%
+\contentsline {subsubsection}{Comparison}{19}{section*.26}%
+\contentsline {subsection}{\numberline {2.1.10}Standardization: OpenTelemetry and Interoperability}{20}{subsection.2.1.10}%
+\contentsline {subsubsection}{Principles of OpenTelemetry-Based Observability}{20}{section*.27}%
+\contentsline {subsubsection}{OpenTelemetry for Software Visualization}{20}{section*.28}%
+\contentsline {subsubsection}{Interoperability from Kieker to OpenTelemetry}{20}{section*.29}%
+\contentsline {subsection}{\numberline {2.1.11}Multilingual Dynamic Analysis}{20}{subsection.2.1.11}%
+\contentsline {subsubsection}{The Landscape of Multilingual Programs}{21}{section*.30}%
+\contentsline {subsubsection}{Language-Agnostic Dynamic Analysis}{21}{section*.31}%
+\contentsline {subsubsection}{Relevance}{21}{section*.32}%
+\contentsline {subsection}{\numberline {2.1.12}Trace-Based Software Visualization}{21}{subsection.2.1.12}%
+\contentsline {subsubsection}{ExplorViz}{21}{section*.33}%
+\contentsline {subsubsection}{SynchroVis}{22}{section*.34}%
+\contentsline {subsubsection}{Relevance}{22}{section*.35}%
+\contentsline {subsection}{\numberline {2.1.13}Discussion and Observations}{22}{subsection.2.1.13}%
+\contentsline {subsubsection}{Comparison of the Reviewed Work}{22}{section*.36}%
+\contentsline {subsubsection}{Cross-Cutting Observations}{23}{section*.37}%
+\contentsline {paragraph}{Cost determines where observation is possible.}{23}{section*.38}%
+\contentsline {paragraph}{Transparency is moving down the stack.}{23}{section*.39}%
+\contentsline {paragraph}{Standards solve transport, not meaning.}{23}{section*.40}%
+\contentsline {paragraph}{Language independence has a price.}{23}{section*.41}%
+\contentsline {paragraph}{Visualization is demonstrated, not validated.}{23}{section*.42}%
+\contentsline {subsection}{\numberline {2.1.14}Gap Analysis and Implications for the Design}{24}{subsection.2.1.14}%
+\contentsline {subsubsection}{Implications for the Design}{24}{section*.43}%
+\contentsline {subsubsection}{Design Gaps Analysis}{24}{section*.44}%
+\contentsline {section}{\numberline {2.2}Market Survey}{25}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Landscape of Existing Tools and Building Blocks}{25}{subsection.2.2.1}%
+\contentsline {paragraph}{SonarQube.}{26}{section*.45}%
+\contentsline {paragraph}{CodeScene.}{26}{section*.46}%
+\contentsline {paragraph}{CodeCity.}{26}{section*.47}%
+\contentsline {paragraph}{CodeCharta.}{26}{section*.48}%
+\contentsline {paragraph}{Engineering intelligence platforms.}{27}{section*.49}%
+\contentsline {paragraph}{LLM-based review assistants.}{27}{section*.50}%
+\contentsline {paragraph}{Codebase mapping.}{27}{section*.51}%
+\contentsline {paragraph}{Dynamic software cities.}{27}{section*.52}%
+\contentsline {paragraph}{Academic prototypes.}{27}{section*.53}%
+\contentsline {paragraph}{Commercial platforms.}{27}{section*.54}%
+\contentsline {paragraph}{Open-source frameworks.}{28}{section*.55}%
+\contentsline {paragraph}{Academic background.}{28}{section*.56}%
+\contentsline {paragraph}{Limitations common to the surveyed layers.}{28}{section*.57}%
+\contentsline {subsection}{\numberline {2.2.2}Comparative Feature Analysis}{28}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Exploratory User Survey}{30}{subsection.2.2.3}%
+\contentsline {paragraph}{Reported difficulties.}{30}{section*.58}%
+\contentsline {paragraph}{Feature demand.}{30}{section*.59}%
+\contentsline {paragraph}{Adoption barriers.}{30}{section*.60}%
+\contentsline {paragraph}{Design implications.}{31}{section*.61}%
+\contentsline {paragraph}{Limitations of the survey.}{31}{section*.62}%
+\contentsline {subsection}{\numberline {2.2.4}Market Positioning, Gap, and Limitations}{31}{subsection.2.2.4}%
+\contentsline {paragraph}{Expected strengths of CodeSkyline.}{31}{section*.63}%
+\contentsline {paragraph}{Anticipated limitations of our proposed system.}{31}{section*.64}%
+\contentsline {section}{\numberline {2.3}Summary and Implications}{32}{section.2.3}%
+\contentsline {chapter}{\numberline {3}Paper Verification and Pre-Design}{33}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introduction}{33}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Paper Verification}{33}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Human-written and AI-generated code}{33}{subsection.3.2.1}%
+\contentsline {subsubsection}{Sample construction and generation}{33}{section*.65}%
+\contentsline {subsubsection}{Evaluation procedure}{33}{section*.66}%
+\contentsline {subsubsection}{Results}{35}{section*.67}%
+\contentsline {paragraph}{The two disagreements.}{35}{section*.68}%
+\contentsline {paragraph}{Sensitivity to logging rules.}{35}{section*.69}%
+\contentsline {subsubsection}{Scan coverage and reproducibility}{36}{section*.70}%
+\contentsline {subsubsection}{Limitations}{36}{section*.71}%
+\contentsline {subsection}{\numberline {3.2.2}Complexity-guided feedback for code generation}{36}{subsection.3.2.2}%
+\contentsline {subsubsection}{Sample construction and setup}{36}{section*.72}%
+\contentsline {subsubsection}{Evaluation procedure}{37}{section*.73}%
+\contentsline {subsubsection}{Results}{37}{section*.74}%
+\contentsline {paragraph}{RQ1: Predicting Pass@1.}{37}{section*.75}%
+\contentsline {paragraph}{RQ2: Complexity differences between passed and failed code.}{38}{section*.76}%
+\contentsline {paragraph}{RQ3: Complexity feedback versus plain and random regeneration.}{38}{section*.77}%
+\contentsline {subsubsection}{Self-test validity and reproducibility}{39}{section*.78}%
+\contentsline {subsubsection}{Limitations}{40}{section*.79}%
+\contentsline {subsection}{\numberline {3.2.3}Implications for CodeSkyline}{40}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}System Pre-Design}{41}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Design objectives and rationale}{41}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Logical architecture}{41}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Architectural principles}{42}{subsection.3.3.3}%
+\contentsline {paragraph}{Shared identity and revision.}{42}{section*.80}%
+\contentsline {paragraph}{One definition per metric version.}{42}{section*.81}%
+\contentsline {paragraph}{Independent judgments.}{42}{section*.82}%
+\contentsline {paragraph}{LLM access.}{42}{section*.83}%
+\contentsline {paragraph}{Explicit coverage.}{42}{section*.84}%
+\contentsline {subsection}{\numberline {3.3.4}Analysis engine pre-design}{43}{subsection.3.3.4}%
+\contentsline {subsubsection}{Engine responsibilities}{43}{section*.85}%
+\contentsline {paragraph}{Historical evidence.}{43}{section*.86}%
+\contentsline {paragraph}{Runtime scope.}{43}{section*.87}%
+\contentsline {subsubsection}{Proposed analysis contract}{44}{section*.88}%
+\contentsline {paragraph}{Request.}{44}{section*.89}%
+\contentsline {paragraph}{Result per target.}{44}{section*.90}%
+\contentsline {paragraph}{Shared conventions.}{44}{section*.91}%
+\contentsline {subsubsection}{Evidence access and retention}{45}{section*.92}%
+\contentsline {paragraph}{What persists.}{45}{section*.93}%
+\contentsline {paragraph}{Cost and replay.}{45}{section*.94}%
+\contentsline {paragraph}{Unavailable evidence.}{45}{section*.95}%
+\contentsline {subsubsection}{Worked example: coverage of a static scan}{46}{section*.96}%
+\contentsline {paragraph}{Representing absence.}{46}{section*.97}%
+\contentsline {subsection}{\numberline {3.3.5}From historical coupling to a review decision}{47}{subsection.3.3.5}%
+\contentsline {subsection}{\numberline {3.3.6}Evaluation plan}{47}{subsection.3.3.6}%
+\contentsline {paragraph}{Two outcomes for concurrent changes.}{47}{section*.98}%
+\contentsline {paragraph}{Feature links and explanations.}{47}{section*.99}%
+\contentsline {paragraph}{Developer comprehension.}{47}{section*.100}%
+\contentsline {paragraph}{Traffic and storage.}{47}{section*.101}%
+\contentsline {chapter}{\numberline {A}User Survey Questionnaire}{48}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Analysis Engine Data Formats}{49}{appendix.B}%
+\contentsline {paragraph}{Reading the examples.}{49}{section*.107}%
