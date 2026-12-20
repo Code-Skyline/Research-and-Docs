@@ -21,7 +21,6 @@ We paired signatures extracted from human code with the original docstrings. We 
 
 We applied the same pipeline to all three sources~\cite{codeskyline_replication}. Lizard measured non-comment lines of code (NLOC) and cyclomatic complexity (CC) across detected functions, including helpers. Outputs without a detected function contributed to neither mean. Pylint and PMD checked Python and Java respectively. Semgrep used fixed security rules. After mapping reports to task IDs, we counted each flagged task once per category out of 100 per language, including invalid outputs.
 
-\clearpage
 \subsubsection{Results}
 
 In both languages, the two Colab models had lower mean NLOC and CC than the human baseline. All four groups also had higher defect flag rates (Table~\ref{tab:ai-replication}). These group comparisons cannot establish whether shorter individual functions attract more warnings. A task may contain several functions, while its flag contributes only once.

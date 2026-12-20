@@ -90,50 +90,50 @@
 \contentsline {subsection}{\numberline {3.2.1}Human-written and AI-generated code}{33}{subsection.3.2.1}%
 \contentsline {subsubsection}{Sample construction and generation}{33}{section*.65}%
 \contentsline {subsubsection}{Evaluation procedure}{33}{section*.66}%
-\contentsline {subsubsection}{Results}{35}{section*.67}%
-\contentsline {paragraph}{The two disagreements.}{35}{section*.68}%
-\contentsline {paragraph}{Sensitivity to logging rules.}{35}{section*.69}%
-\contentsline {subsubsection}{Scan coverage and reproducibility}{36}{section*.70}%
-\contentsline {subsubsection}{Limitations}{36}{section*.71}%
-\contentsline {subsection}{\numberline {3.2.2}Complexity-guided feedback for code generation}{36}{subsection.3.2.2}%
-\contentsline {subsubsection}{Sample construction and setup}{36}{section*.72}%
-\contentsline {subsubsection}{Evaluation procedure}{37}{section*.73}%
-\contentsline {subsubsection}{Results}{37}{section*.74}%
-\contentsline {paragraph}{RQ1: Predicting Pass@1.}{37}{section*.75}%
-\contentsline {paragraph}{RQ2: Complexity differences between passed and failed code.}{38}{section*.76}%
-\contentsline {paragraph}{RQ3: Complexity feedback versus plain and random regeneration.}{38}{section*.77}%
-\contentsline {subsubsection}{Self-test validity and reproducibility}{39}{section*.78}%
-\contentsline {subsubsection}{Limitations}{40}{section*.79}%
-\contentsline {subsection}{\numberline {3.2.3}Implications for CodeSkyline}{40}{subsection.3.2.3}%
-\contentsline {section}{\numberline {3.3}System Pre-Design}{41}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Design objectives and rationale}{41}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Logical architecture}{41}{subsection.3.3.2}%
-\contentsline {subsection}{\numberline {3.3.3}Architectural principles}{42}{subsection.3.3.3}%
-\contentsline {paragraph}{Shared identity and revision.}{42}{section*.80}%
-\contentsline {paragraph}{One definition per metric version.}{42}{section*.81}%
-\contentsline {paragraph}{Independent judgments.}{42}{section*.82}%
-\contentsline {paragraph}{LLM access.}{42}{section*.83}%
-\contentsline {paragraph}{Explicit coverage.}{42}{section*.84}%
-\contentsline {subsection}{\numberline {3.3.4}Analysis engine pre-design}{43}{subsection.3.3.4}%
-\contentsline {subsubsection}{Engine responsibilities}{43}{section*.85}%
-\contentsline {paragraph}{Historical evidence.}{43}{section*.86}%
-\contentsline {paragraph}{Runtime scope.}{43}{section*.87}%
-\contentsline {subsubsection}{Proposed analysis contract}{44}{section*.88}%
-\contentsline {paragraph}{Request.}{44}{section*.89}%
-\contentsline {paragraph}{Result per target.}{44}{section*.90}%
-\contentsline {paragraph}{Shared conventions.}{44}{section*.91}%
-\contentsline {subsubsection}{Evidence access and retention}{45}{section*.92}%
-\contentsline {paragraph}{What persists.}{45}{section*.93}%
-\contentsline {paragraph}{Cost and replay.}{45}{section*.94}%
-\contentsline {paragraph}{Unavailable evidence.}{45}{section*.95}%
-\contentsline {subsubsection}{Worked example: coverage of a static scan}{46}{section*.96}%
-\contentsline {paragraph}{Representing absence.}{46}{section*.97}%
-\contentsline {subsection}{\numberline {3.3.5}From historical coupling to a review decision}{47}{subsection.3.3.5}%
-\contentsline {subsection}{\numberline {3.3.6}Evaluation plan}{47}{subsection.3.3.6}%
-\contentsline {paragraph}{Two outcomes for concurrent changes.}{47}{section*.98}%
-\contentsline {paragraph}{Feature links and explanations.}{47}{section*.99}%
-\contentsline {paragraph}{Developer comprehension.}{47}{section*.100}%
-\contentsline {paragraph}{Traffic and storage.}{47}{section*.101}%
-\contentsline {chapter}{\numberline {A}User Survey Questionnaire}{48}{appendix.A}%
-\contentsline {chapter}{\numberline {B}Analysis Engine Data Formats}{49}{appendix.B}%
-\contentsline {paragraph}{Reading the examples.}{49}{section*.107}%
+\contentsline {subsubsection}{Results}{34}{section*.67}%
+\contentsline {paragraph}{The two disagreements.}{34}{section*.68}%
+\contentsline {paragraph}{Sensitivity to logging rules.}{34}{section*.69}%
+\contentsline {subsubsection}{Scan coverage and reproducibility}{35}{section*.70}%
+\contentsline {subsubsection}{Limitations}{35}{section*.71}%
+\contentsline {subsection}{\numberline {3.2.2}Complexity-guided feedback for code generation}{35}{subsection.3.2.2}%
+\contentsline {subsubsection}{Sample construction and setup}{35}{section*.72}%
+\contentsline {subsubsection}{Evaluation procedure}{36}{section*.73}%
+\contentsline {subsubsection}{Results}{36}{section*.74}%
+\contentsline {paragraph}{RQ1: Predicting Pass@1.}{36}{section*.75}%
+\contentsline {paragraph}{RQ2: Complexity differences between passed and failed code.}{37}{section*.76}%
+\contentsline {paragraph}{RQ3: Complexity feedback versus plain and random regeneration.}{37}{section*.77}%
+\contentsline {subsubsection}{Self-test validity and reproducibility}{38}{section*.78}%
+\contentsline {subsubsection}{Limitations}{39}{section*.79}%
+\contentsline {subsection}{\numberline {3.2.3}Implications for CodeSkyline}{39}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}System Pre-Design}{40}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Design objectives and rationale}{40}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Logical architecture}{40}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Architectural principles}{41}{subsection.3.3.3}%
+\contentsline {paragraph}{Shared identity and revision.}{41}{section*.80}%
+\contentsline {paragraph}{One definition per metric version.}{41}{section*.81}%
+\contentsline {paragraph}{Independent judgments.}{41}{section*.82}%
+\contentsline {paragraph}{LLM access.}{41}{section*.83}%
+\contentsline {paragraph}{Explicit coverage.}{41}{section*.84}%
+\contentsline {subsection}{\numberline {3.3.4}Analysis engine pre-design}{42}{subsection.3.3.4}%
+\contentsline {subsubsection}{Engine responsibilities}{42}{section*.85}%
+\contentsline {paragraph}{Historical evidence.}{42}{section*.86}%
+\contentsline {paragraph}{Runtime scope.}{42}{section*.87}%
+\contentsline {subsubsection}{Proposed analysis contract}{43}{section*.88}%
+\contentsline {paragraph}{Request.}{43}{section*.89}%
+\contentsline {paragraph}{Result per target.}{43}{section*.90}%
+\contentsline {paragraph}{Shared conventions.}{43}{section*.91}%
+\contentsline {subsubsection}{Evidence access and retention}{44}{section*.92}%
+\contentsline {paragraph}{What persists.}{44}{section*.93}%
+\contentsline {paragraph}{Cost and replay.}{44}{section*.94}%
+\contentsline {paragraph}{Unavailable evidence.}{44}{section*.95}%
+\contentsline {subsubsection}{Worked example: coverage of a static scan}{45}{section*.96}%
+\contentsline {paragraph}{Representing absence.}{45}{section*.97}%
+\contentsline {subsection}{\numberline {3.3.5}From historical coupling to a review decision}{46}{subsection.3.3.5}%
+\contentsline {subsection}{\numberline {3.3.6}Evaluation plan}{46}{subsection.3.3.6}%
+\contentsline {paragraph}{Two outcomes for concurrent changes.}{46}{section*.98}%
+\contentsline {paragraph}{Feature links and explanations.}{46}{section*.99}%
+\contentsline {paragraph}{Developer comprehension.}{46}{section*.100}%
+\contentsline {paragraph}{Traffic and storage.}{46}{section*.101}%
+\contentsline {chapter}{\numberline {A}User Survey Questionnaire}{47}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Analysis Engine Data Formats}{48}{appendix.B}%
+\contentsline {paragraph}{Reading the examples.}{48}{section*.107}%
