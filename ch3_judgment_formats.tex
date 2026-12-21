@@ -1,0 +1,193 @@
+\chapter{Judgment Layer Record Formats}
+\label{app:judgment-formats}
+
+This appendix presents the proposed judgment contract for Section~\ref{sec:judgment-layer} (p.~\pageref{sec:judgment-layer}). It specifies the required inputs, payload structure, field explanations and decision logic for the four main judgment functions and the two downstream synthesizing layers summarized in Table~\ref{tab:judgment-components}. Throughout, model inputs refer to the Context Model (referred to as the Codebase model in the underlying draft specification).
+
+\paragraph{Shared conventions.}
+Each component writes a typed record keyed by stable Context Model identifiers (\texttt{target\_id} or a branch pair in \texttt{branches}). Numeric scores use bounded ranges (\texttt{0.0}--\texttt{1.0} for collision likelihood and confidence; \texttt{0}--\texttt{100} for health). Severity tiers, health bands, confidence buckets and scaling bounds (e.g., \texttt{0.7}$\times$--\texttt{1.5}$\times$) are illustrative pre-design defaults subject to empirical calibration. Optional fields are marked with \texttt{?} so components can omit unavailable signals (such as semantic tags or runtime contention hints) without blocking core evaluation. Hard overrides and waivers remain explicit rather than being averaged into composite scores, and downstream layers never mutate upstream records.
+
+\begingroup
+\newcommand{\formatheading}[2]{\par\vspace{6pt}\noindent\textbf{\large #1}\ {\normalfont\large(#2)}\par\vspace{2pt}}
+\newcommand{\jfields}[1]{%
+  \par\vspace{1pt}\noindent
+  \begingroup\small\renewcommand{\arraystretch}{1.0}%
+  \begin{tabularx}{\linewidth}{@{}P{4.2cm}Y@{}}
+    \toprule
+    \textbf{Field} & \textbf{Explanation and decision logic} \\
+    \midrule
+    #1
+    \bottomrule
+  \end{tabularx}\endgroup\par\vspace{2pt}}
+
+\clearpage
+\formatheading{A. Clash Forecast}{\texttt{ClashForecastRecord}}
+\phantomsection\label{jfmt:clash}
+\noindent\textbf{Inputs required.} Active branch/PR pairs, modified files/AST touchpoints, historical Git co-change coupling, dependency/feature-pin overlaps and relevant runtime contention hints from the Context Model.
+
+\vspace{-3pt}\begin{footnotesize}
+\begin{verbatim}
+ClashForecastRecord {
+  clash_id: string
+  branches: [string, string]
+  probability: float (0.0..1.0)
+  severity: "low" | "medium" | "high" | "critical"
+  clash_type: "direct_overlap" | "co_change" | "dependency" | "feature_pin"
+  affected_entity_ids: [string]
+  affected_feature_pins: [string]
+  evidence_refs: [string]
+}
+\end{verbatim}
+\end{footnotesize}\vspace{-3pt}
+
+\jfields{
+  \texttt{clash\_id} & Unique identifier for this forecast record. \\
+  \texttt{branches} & Pair of branch/PR identifiers being compared. \\
+  \texttt{probability} & Estimated collision likelihood (0.0--1.0) from a weighted blend of overlap ratio, co-change frequency and dependency/pin proximity. \\
+  \texttt{severity} & Categorical tier derived from \texttt{probability} plus touch-cost/hotspot weight (e.g., \texttt{critical} $\ge 0.8$ on shared pins/hotspots, \texttt{high} $\ge 0.6$, \texttt{medium} $\ge 0.35$, else \texttt{low}). \\
+  \texttt{clash\_type} & Collision mechanism (\texttt{direct\_overlap}, \texttt{co\_change}, \texttt{dependency} or \texttt{feature\_pin}). \\
+  \texttt{affected\_entity\_ids} & Model IDs of files, modules or symbols expected to collide. \\
+  \texttt{affected\_feature\_pins} & Feature-map pin IDs spanning both branches. \\
+  \texttt{evidence\_refs} & Commit, edge or telemetry pointers backing the forecast. \\
+}
+
+\formatheading{B. Health Score}{\texttt{HealthScoreRecord}}
+\phantomsection\label{jfmt:health}
+\noindent\textbf{Inputs required.} Normalized Context Model metrics across static/structural, history/churn, runtime and semantic/feature signals (with provenance/coverage), plus any hard defect/security flags.
+
+\vspace{-3pt}\begin{footnotesize}
+\begin{verbatim}
+HealthScoreRecord {
+  target_id: string
+  scope: "repo" | "module" | "file" | "symbol"
+  score: float (0..100)
+  band: "healthy" | "watch" | "at_risk" | "critical"
+  delta_window: float
+  sub_scores: { structural?: float, history?: float, runtime?: float, semantic?: float }
+  cap_override: { active: bool, reason?: string }
+  top_driver_ids: [string]
+}
+\end{verbatim}
+\end{footnotesize}\vspace{-3pt}
+
+\jfields{
+  \texttt{target\_id} & Stable model ID of the evaluated entity. \\
+  \texttt{scope} & Hierarchy level (\texttt{repo}, \texttt{module}, \texttt{file} or \texttt{symbol}). \\
+  \texttt{score} & Composite 0--100 health score (higher = healthier) computed from weighted \texttt{sub\_scores} after applying \texttt{cap\_override}. \\
+  \texttt{band} & Discrete label mapped from \texttt{score} and caps (e.g., $\ge 80$ \texttt{healthy}, 60--79 \texttt{watch}, 40--59 \texttt{at\_risk}, $< 40$ \texttt{critical}). \\
+  \texttt{delta\_window} & Change in \texttt{score} relative to the previous snapshot/window. \\
+  \texttt{sub\_scores} & Dimension-level 0--100 scores normalized against scope baselines. \\
+  \texttt{cap\_override} & Hard severity cap flag (e.g., security/taint override) and reason so critical defects are not averaged away. \\
+  \texttt{top\_driver\_ids} & Metric or finding IDs contributing most to the score or drop. \\
+}
+
+\clearpage
+\formatheading{C. Technical Debt}{\texttt{TechDebtRecord}}
+\phantomsection\label{jfmt:debt}
+\noindent\textbf{Inputs required.} Static smell/complexity density, coupling/cohesion deficits, churn/re-edit velocity, defect/rework counts, waiver records and optional lightweight regression markers.
+
+\begin{footnotesize}
+\begin{verbatim}
+TechDebtRecord {
+  target_id: string
+  principal_effort_est: float
+  interest_drag_rate: float
+  payoff_roi_rank: int
+  waiver: { active: bool, expires_at?: timestamp, ticket_ref?: string }
+  regression_flag?: bool
+  drift_note?: string
+}
+\end{verbatim}
+\end{footnotesize}
+
+\jfields{
+  \texttt{target\_id} & Stable model ID of the entity or debt item. \\
+  \texttt{principal\_effort\_est} & Estimated one-time cleanup/refactoring effort from smell volume $\times$ scope factor. \\
+  \texttt{interest\_drag\_rate} & Ongoing rework/bug-fix rate derived from historical churn and re-edit frequency. \\
+  \texttt{payoff\_roi\_rank} & Priority rank (1 = highest return) based on expected drag reduction per unit of \texttt{principal\_effort\_est}. \\
+  \texttt{waiver} & Active exception metadata---\texttt{active} flag, \texttt{expires\_at} timestamp and \texttt{ticket\_ref}. \\
+  \texttt{regression\_flag} & Optional boolean marking a sudden debt/metric regression without running a separate anomaly engine. \\
+  \texttt{drift\_note} & Optional short tag/note for lightweight debt-creep context. \\
+}
+
+\formatheading{D. Business Alignment}{\texttt{BusinessAlignmentRecord}}
+\phantomsection\label{jfmt:business}
+\noindent\textbf{Inputs required.} Feature-map/Jira tags, SLA/revenue tier metadata, release-window/freeze flags and Governance edition/entitlement configuration (optionally supplemented by semantic tags, not dependent on them).
+
+\begin{footnotesize}
+\begin{verbatim}
+BusinessAlignmentRecord {
+  target_id: string
+  feature_criticality: "low" | "medium" | "high" | "tier_1"
+  exposure_level: "low" | "medium" | "high"
+  release_urgency: "normal" | "pre_release" | "freeze"
+  entitlement_scope: "open_core" | "enterprise"
+  weight_multiplier: float
+}
+\end{verbatim}
+\end{footnotesize}
+
+\jfields{
+  \texttt{target\_id} & Stable model ID being contextualized. \\
+  \texttt{feature\_criticality} & Deterministic product/customer importance tier (\texttt{low}, \texttt{medium}, \texttt{high}, \texttt{tier\_1}). \\
+  \texttt{exposure\_level} & Severity of external/SLA impact if the target fails. \\
+  \texttt{release\_urgency} & Delivery-window state (\texttt{normal}, \texttt{pre\_release}, \texttt{freeze}). \\
+  \texttt{entitlement\_scope} & Active plan boundary (\texttt{open\_core} or \texttt{enterprise}). \\
+  \texttt{weight\_multiplier} & Bounded scaling factor (e.g., 0.7$\times$--1.5$\times$) derived from criticality and release urgency. \\
+}
+
+\clearpage
+\formatheading{E. Confidence Layer}{\texttt{ConfidenceEnvelope}}
+\phantomsection\label{jfmt:confidence}
+\noindent\textbf{Inputs required.} Coverage flags, snapshot timestamps/ages and contradiction checks for the specific record being evaluated (from the Context Model and main Judgment records).
+
+\begin{footnotesize}
+\begin{verbatim}
+ConfidenceEnvelope {
+  target_id: string
+  record_ref: string
+  pair_refs?: [string]
+  level: "low" | "medium" | "high"
+  score: float (0.0..1.0)
+  missing_signals: [string]
+  stale_signals: [string]
+  contradictions: [ { signal_a: string, signal_b: string,
+                      note: string } ]
+}
+\end{verbatim}
+\end{footnotesize}
+
+\jfields{
+  \texttt{target\_id} & Entity or branch-pair ID this confidence applies to. \\
+  \texttt{record\_ref} & Specific judgment record ID being scored for reliability. \\
+  \texttt{pair\_refs} & Optional branch/clash IDs if evaluating pair-level confidence. \\
+  \texttt{level} & Summary bucket derived from \texttt{score} (e.g., $\ge 0.8$ \texttt{high}, 0.5--0.79 \texttt{medium}, $< 0.5$ \texttt{low}). \\
+  \texttt{score} & Numeric completeness $\times$ freshness $\times$ non-contradiction index (0.0--1.0). \\
+  \texttt{missing\_signals} & Expected metrics/engine outputs absent for this record. \\
+  \texttt{stale\_signals} & Inputs older than the allowed freshness window. \\
+  \texttt{contradictions} & Conflicting signal pairs (\texttt{signal\_a}, \texttt{signal\_b}, \texttt{note}) preserved for transparency. \\
+}
+
+\formatheading{F. Policy and Gates Layer}{\texttt{PolicyGateVerdict}}
+\phantomsection\label{jfmt:policy}
+\noindent\textbf{Inputs required.} The four main records (\texttt{HealthScoreRecord}, \texttt{TechDebtRecord}, \newline\texttt{ClashForecastRecord} and \texttt{BusinessAlignmentRecord}), \texttt{ConfidenceEnvelope}, plus active policy rules and Governance budget/entitlement constraints.
+
+\begin{footnotesize}
+\begin{verbatim}
+PolicyGateVerdict {
+  target_id: string
+  status: "pass" | "warn" | "block" | "waived" | "deferred"
+  fired_rule_ids: [string]
+  reasons: [string]
+  missing_prerequisites: [string]
+}
+\end{verbatim}
+\end{footnotesize}
+
+\jfields{
+  \texttt{target\_id} & Evaluated entity, branch or PR/change ID. \\
+  \texttt{status} & Deterministic gate outcome (\texttt{deferred} if prerequisites/budgets are missing $\rightarrow$ \texttt{waived} if covered by an unexpired waiver $\rightarrow$ \texttt{block} on hard rules $\rightarrow$ \texttt{warn} on soft thresholds $\rightarrow$ \texttt{pass}). \\
+  \texttt{fired\_rule\_ids} & Policy identifiers that matched during evaluation. \\
+  \texttt{reasons} & Concise explanations for the verdict. \\
+  \texttt{missing\_prerequisites} & Inputs, telemetry or approvals needed to resolve a \texttt{deferred} gate. \\
+}
+\endgroup

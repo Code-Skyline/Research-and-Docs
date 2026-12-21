@@ -1,0 +1,69 @@
+\clearpage
+\subsection{Judgment layer pre-design}
+\label{sec:judgment-layer}
+
+The Judgment layer sits between the Context Model and the Presentation layer in Figure~\ref{fig:logical-architecture}. It converts normalized evidence and derived measurements into decision records that downstream consumers can bind, explain or enforce without recomputing scores. Compared with the initial overview of the architecture, the pre-design splits the layer into four main judgment functions and two downstream synthesizing layers: a per-record Confidence layer and a centralized Policy and Gates layer. Throughout this subsection, model inputs refer to the Context Model (referred to as the Codebase model in the underlying draft specification).
+
+\subsubsection{Component responsibilities and records}
+\label{sec:judgment-components}
+
+The four main judgment functions evaluate normalized Context Model evidence independently and emit typed records keyed by stable entity or branch-pair identifiers. The two downstream synthesizing layers operate over those records without mutating them. Table~\ref{tab:judgment-components} summarizes each component's required inputs, output record and role, and key design notes. Appendix~\ref{app:judgment-formats} gives the full payload schemas, field-level decision logic and shared conventions for all six records.
+
+\begin{itemize}[topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=1.4em]
+  \small
+  \item \texttt{ClashForecastRecord}: evaluates concurrent branch/PR pairs for overlap, co-change, dependency or feature-pin collisions.
+  \item \texttt{HealthScoreRecord}: summarizes an entity's overall health across normalized dimensions with hard severity caps.
+  \item \texttt{TechDebtRecord}: estimates cleanup effort, ongoing rework drag, payoff rank, waivers and optional regression markers.
+  \item \texttt{BusinessAlignmentRecord}: attaches criticality, exposure, release urgency, entitlement scope and a bounded scaling factor.
+  \item \texttt{ConfidenceEnvelope}: captures per-record reliability by surfacing missing signals, stale inputs and contradictions.
+  \item \texttt{PolicyGateVerdict}: applies deterministic policy rules across upstream records to produce the CI/PR and workflow verdict.
+\end{itemize}
+
+\clearpage
+\begingroup
+\setlength{\intextsep}{6pt}
+\begin{table}[!htbp]
+  \centering
+  \caption{Judgment layer components, inputs, output records and design notes.}
+  \label{tab:judgment-components}
+  \scriptsize\linespread{1.05}\selectfont
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabularx}{\linewidth}{@{}P{2.05cm}YYY@{}}
+    \toprule
+    \textbf{Component} & \textbf{Inputs required} & \textbf{Output record and role} & \textbf{Notes} \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textbf{Main judgment functions}} \\
+    Clash forecast & Active branch/PR pairs, modified files/AST touchpoints, historical Git co-change coupling, dependency/feature-pin overlaps and runtime contention hints. & \hyperref[jfmt:clash]{\texttt{ClashForecastRecord}} (p.~\pageref{jfmt:clash}): collision likelihood, severity tier, collision mechanism, affected entities/pins and evidence references. & Pair-level forecast over branch/PR heads; weighted likelihood defaults require calibration. \\
+    Health score & Normalized static/structural, history/churn, runtime and semantic/feature metrics (with provenance/coverage) and hard defect/security flags. & \hyperref[jfmt:health]{\texttt{HealthScoreRecord}} (p.~\pageref{jfmt:health}): composite 0--100 score, health band, delta over previous window, dimension sub-scores, cap override and top drivers. & Hard overrides prevent critical defects from being averaged away. \\
+    Technical debt & Static smell/complexity density, coupling/cohesion deficits, churn/re-edit velocity, defect/rework counts, waivers and optional regression markers. & \hyperref[jfmt:debt]{\texttt{TechDebtRecord}} (p.~\pageref{jfmt:debt}): principal effort estimate, interest drag rate, payoff ROI rank, waiver metadata and optional regression/drift markers. & Lightweight regression and drift markers avoid a separate anomaly engine; includes waiver metadata. \\
+    Business alignment & Feature-map/Jira tags, SLA/revenue tier metadata, release-window/freeze flags and Governance edition/entitlement configuration (optionally semantic tags). & \hyperref[jfmt:business]{\texttt{BusinessAlignmentRecord}} (p.~\pageref{jfmt:business}): feature criticality, exposure level, release urgency, entitlement scope and bounded weight multiplier. & Optionally uses semantic tags without depending on them. \\
+    \midrule
+    \multicolumn{4}{@{}l}{\textbf{Downstream / synthesizing layers}} \\
+    Confidence layer & Coverage flags, snapshot timestamps/ages and contradiction checks for the specific record being evaluated (from Context Model and main records). & \hyperref[jfmt:confidence]{\texttt{ConfidenceEnvelope}} (p.~\pageref{jfmt:confidence}): per-record reliability score and level, missing/stale signal lists and conflicting signal pairs. & Computes a separate envelope per \texttt{target\_id}/\texttt{record\_ref} from that record's own input completeness, freshness decay and conflicts---never one global score. \\
+    Policy and gates \emph{(verdict layer)} & The four main records, \texttt{ConfidenceEnvelope}, active policy rules and Governance budget/entitlement constraints. & \hyperref[jfmt:policy]{\texttt{PolicyGateVerdict}} (p.~\pageref{jfmt:policy}): deterministic gate status, matched rule identifiers, concise reasons and missing prerequisites for deferred gates. & Evaluates upstream records without mutating them, following the independent-judgments principle (Section~\ref{sec:architecture-principles}). Precedence: \texttt{deferred} $\rightarrow$ \texttt{waived} $\rightarrow$ \texttt{block} $\rightarrow$ \texttt{warn} $\rightarrow$ \texttt{pass}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Next-layer consumption}
+\label{sec:judgment-consumption}
+
+The records above define the contract handed off to the Presentation layer without specifying rendering details. Table~\ref{tab:judgment-consumption} summarizes which fields each consumer reads.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{How Presentation-layer consumers use Judgment records.}
+  \label{tab:judgment-consumption}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.04}
+  \begin{tabularx}{\linewidth}{@{}P{2.4cm}Y@{}}
+    \toprule
+    \textbf{Consumer} & \textbf{Consumed records and contract} \\
+    \midrule
+    City scene builder & Binds \texttt{target\_id} / \texttt{affected\_entity\_ids} to nodes and edges, reads \texttt{HealthScoreRecord}, \texttt{ClashForecastRecord} and \texttt{TechDebtRecord} (including \texttt{regression\_flag}) as state slots and uses \texttt{ConfidenceEnvelope} to toggle uncertainty slots. \\
+    LLM forensics\newline\emph{(LLM explainer)} & Accepts the four main records plus \texttt{fired\_rule\_ids}, \texttt{contradictions}, \texttt{missing\_signals} and \texttt{stale\_signals} as grounded evidence and constraints so explanations stay tied to verified inputs. \\
+    Integrations & Consumes \texttt{PolicyGateVerdict} as the primary CI/PR/workflow status contract, filters by \texttt{entitlement\_scope} and forwards \texttt{waiver} and \texttt{fired\_rule\_ids} into outbound adapters. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\endgroup

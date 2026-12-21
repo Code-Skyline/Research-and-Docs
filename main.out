@@ -32,7 +32,8 @@
 \BOOKMARK [2][-]{subsection.3.3.2}{Logical architecture}{section.3.3}% 32
 \BOOKMARK [2][-]{subsection.3.3.3}{Architectural principles}{section.3.3}% 33
 \BOOKMARK [2][-]{subsection.3.3.4}{Analysis engine pre-design}{section.3.3}% 34
-\BOOKMARK [2][-]{subsection.3.3.5}{From historical coupling to a review decision}{section.3.3}% 35
-\BOOKMARK [2][-]{subsection.3.3.6}{Evaluation plan}{section.3.3}% 36
+\BOOKMARK [2][-]{subsection.3.3.5}{Judgment layer pre-design}{section.3.3}% 35
+\BOOKMARK [2][-]{subsection.3.3.6}{Design scenario}{section.3.3}% 36
 \BOOKMARK [0][-]{appendix.A}{User Survey Questionnaire}{}% 37
 \BOOKMARK [0][-]{appendix.B}{Analysis Engine Data Formats}{}% 38
+\BOOKMARK [0][-]{appendix.C}{Judgment Layer Record Formats}{}% 39

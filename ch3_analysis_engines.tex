@@ -38,7 +38,7 @@ As discussed in \headingref{sec:dyn-gaps}, a trace may identify only a service. 
 \subsubsection{Proposed analysis contract}
 \label{sec:analysis-contract}
 
-Each run applies one analyzer to a repository at a fixed commit. The Context Model retains a manifest keyed by run ID with the request, resolved input versions, analyzer and rule versions, settings and time cutoff for mutable records. The example scans three files. Appendix~\ref{app:engine-formats} gives the detailed formats. All sample values are illustrative.
+Each run applies one analyzer to a repository at a fixed commit. The Context Model retains a manifest keyed by run ID with the request, resolved input versions, analyzer and rule versions, settings and time cutoff for mutable records. The example scans three files. Appendix~\ref{app:engine-formats} gives the detailed formats and shared conventions. All sample values are illustrative.
 
 \paragraph{Request.}
 The contract version identifies the record format. The configuration reference fixes the analyzer settings and the catalog version fixes the meaning, units and allowed entity types of each metric key. The engine name selects the format of the input object and the result payload.
@@ -81,9 +81,6 @@ The engine returns one result per target. The Context Model registers the two de
 }
 \end{verbatim}
 \end{small}
-
-\paragraph{Shared conventions.}
-Identifiers and versions such as \texttt{engine\_version} are strings. Catalog versions are positive integers. Counts are non-negative integers and shares range from zero to one. Separate analyzers use separate runs, even on identical targets. A complete result covers the requested scope. A partial result retains usable evidence. Failed and unsupported results have a null payload. Each incomplete result or unavailable field requires a diagnostic giving its path and the reason.
 
 \input{ch3_evidence_access}
 

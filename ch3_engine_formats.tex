@@ -7,7 +7,7 @@ These examples use repository \texttt{shop} at commit \texttt{c80} and expand th
 \newcommand{\formatheading}[1]{\subsection*{#1}}
 \newcommand{\fields}[2][\textbf{Field} & \textbf{Type} & \textbf{Meaning and constraints}]{%
   \par\medskip\noindent
-  \begingroup\small\renewcommand{\arraystretch}{1.18}%
+  \begingroup\small\renewcommand{\arraystretch}{1.05}%
   \begin{tabularx}{\linewidth}{@{}P{4.2cm}P{2.5cm}Y@{}}
     \toprule
     #1 \\
@@ -34,6 +34,9 @@ The examples describe two ways to use the same repository revision. The first fo
 
 \paragraph{Reading the examples.}
 Use the target, repository and revision from the run manifest to interpret each payload. For the priority calculation, check that both results refer to the same comparison set. For the feature description, check that every cited edge belongs to the selected map version. If a requested value cannot be established, follow the conventions on page~\pageref{sec:analysis-example}.
+
+{\small\paragraph{Shared conventions.}
+Identifiers and versions such as \texttt{engine\_version} are strings. Catalog versions are positive integers. Counts are non-negative integers and shares range from zero to one. Separate analyzers use separate runs, even on identical targets. A complete result covers the requested scope. A partial result retains usable evidence. Failed and unsupported results have a null payload. Each incomplete result or unavailable field requires a diagnostic giving its path and the reason.\par}
 
 \clearpage
 \formatheading{Static engine}

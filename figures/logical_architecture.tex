@@ -14,42 +14,53 @@
   \put(#1,#2){\color{#5!60}\framebox(#3,#4){}}%
   \put(#1,#2){\color{#5}\makebox(#3,#4)[t]{\raisebox{-4pt}[7pt][0pt]{\textbf{#6}}}}}
 \sffamily\small\color{ink}
-\begin{picture}(100,86)
-  \archbox{3}{76}{21}{9}{ink}{\textbf{Repository}\\Git and CI}
-  \archbox{26}{76}{21}{9}{ink}{\textbf{Work tracker}\\Jira (optional)}
-  \archbox{49}{76}{21}{9}{ink}{\textbf{Runtime}\\Telemetry (optional)}
-  \multiput(12.4,76)(23,0){3}{\vector(0,-1){4.7}}
-  \multiput(14.6,71.3)(23,0){3}{\vector(0,1){4.7}}
-  \archbox{3}{47}{67}{24}{model}{\large\textbf{Context Model}\\[5pt]
+\begin{picture}(100,96)
+  \archbox{3}{86}{21}{9}{ink}{\textbf{Repository}\\Git and CI}
+  \archbox{26}{86}{21}{9}{ink}{\textbf{Work tracker}\\Jira (optional)}
+  \archbox{49}{86}{21}{9}{ink}{\textbf{Runtime}\\Telemetry (optional)}
+  \multiput(12.4,86)(23,0){3}{\vector(0,-1){4.7}}
+  \multiput(14.6,81.3)(23,0){3}{\vector(0,1){4.7}}
+  \archbox{3}{57}{67}{24}{model}{\large\textbf{Context Model}\\[5pt]
     \textbf{Resolve} entity identities across revisions\\[3pt]
     \textbf{Store} references, results and provenance\\[3pt]
     \textbf{Register} versioned metric definitions}
-  \archlayer{79}{28}{20.7}{55}{engine}{Analysis engines}
-  \archbox{80.3}{71.5}{17.9}{5.5}{engine}{Static}
-  \archbox{80.3}{65}{17.9}{5.5}{engine}{History}
-  \archbox{80.3}{58.5}{17.9}{5.5}{engine}{Runtime}
-  \archbox{80.3}{52}{17.9}{5.5}{engine}{Feature map}
-  \multiput(89.35,52)(0,-1.45){3}{\color{engine}\thicklines\line(0,-1){0.85}}
-  \put(89.35,47.65){\color{engine}\thicklines\vector(0,-1){1.65}}
-  \put(90,47.5){\makebox(8,3){\color{engine}\scriptsize Map only}}
-  \archbox{80.3}{38.3}{17.9}{7.5}{engine}{Semantic LLM\\\footnotesize (writes)}
-  \archbox{80.3}{29.3}{17.9}{7.5}{engine}{Metric\\composition}
-  \put(70.2,62){\vector(1,0){8.7}}
-  \put(70,63){\makebox(9,3){\scriptsize Read}}
-  \put(79,55){\vector(-1,0){8.7}}
-  \put(70,51){\makebox(9,3){\scriptsize Write}}
-  \put(36.5,47){\vector(0,-1){4.9}}
-  \archlayer{3}{29}{67}{13}{engine}{Judgment}
-  \archbox{4.4}{30.3}{20.3}{6.5}{engine}{Clash forecast}
-  \archbox{26.2}{30.3}{20.3}{6.5}{engine}{Health score}
-  \archbox{48}{30.3}{20.3}{6.5}{engine}{Policy and gates}
+  \archlayer{79}{38}{20.7}{55}{engine}{Analysis engines}
+  \archbox{80.3}{81.5}{17.9}{5.5}{engine}{Static}
+  \archbox{80.3}{75}{17.9}{5.5}{engine}{History}
+  \archbox{80.3}{68.5}{17.9}{5.5}{engine}{Runtime}
+  \archbox{80.3}{62}{17.9}{5.5}{engine}{Feature map}
+  \multiput(89.35,62)(0,-1.45){3}{\color{engine}\thicklines\line(0,-1){0.85}}
+  \put(89.35,57.65){\color{engine}\thicklines\vector(0,-1){1.65}}
+  \put(90,57.5){\makebox(8,3){\color{engine}\scriptsize Map only}}
+  \archbox{80.3}{48.3}{17.9}{7.5}{engine}{Semantic LLM\\\footnotesize (writes)}
+  \archbox{80.3}{39.3}{17.9}{7.5}{engine}{Metric\\composition}
+  \put(70.2,72){\vector(1,0){8.7}}
+  \put(70,73){\makebox(9,3){\scriptsize Read}}
+  \put(79,65){\vector(-1,0){8.7}}
+  \put(70,61){\makebox(9,3){\scriptsize Write}}
+  \put(36.5,57){\vector(0,-1){4.9}}
+  \archlayer{3}{29}{67}{23}{engine}{Judgment}
+  \archbox{4.4}{40.5}{15.0}{6.5}{engine}{Clash\\forecast}
+  \archbox{20.8}{40.5}{15.0}{6.5}{engine}{Health\\score}
+  \archbox{37.2}{40.5}{15.0}{6.5}{engine}{Technical\\debt}
+  \archbox{53.6}{40.5}{15.0}{6.5}{engine}{Business\\alignment}
+  \put(11.9,40.5){\color{engine}\line(0,-1){1.9}}
+  \put(28.3,40.5){\color{engine}\line(0,-1){1.9}}
+  \put(44.7,40.5){\color{engine}\line(0,-1){1.9}}
+  \put(61.1,40.5){\color{engine}\line(0,-1){1.9}}
+  \put(11.9,38.6){\color{engine}\line(1,0){49.2}}
+  \put(18.95,38.6){\color{engine}\vector(0,-1){1.8}}
+  \put(54.05,38.6){\color{engine}\vector(0,-1){1.8}}
+  \archbox{4.4}{30.3}{29.1}{6.5}{engine}{Confidence layer\\\footnotesize (per-record metadata)}
+  \put(33.5,33.55){\color{engine}\vector(1,0){6.0}}
+  \archbox{39.5}{30.3}{29.1}{6.5}{engine}{Policy and gates\\\footnotesize (centralized verdict)}
   \put(36.5,29){\vector(0,-1){3.9}}
   \archlayer{3}{12}{67}{13}{ink}{Presentation}
   \archbox{4.4}{13.3}{20.3}{6.5}{ink}{City scene builder}
   \archbox{26.2}{13.3}{20.3}{6.5}{ink}{LLM explainer\\\footnotesize (reads)}
   \archbox{48}{13.3}{20.3}{6.5}{ink}{Integrations}
-  \put(70.2,48.5){\line(1,0){4.8}}
-  \put(75,48.5){\line(0,-1){30}}
+  \put(70.2,58.5){\line(1,0){4.8}}
+  \put(75,58.5){\line(0,-1){40}}
   \put(75,18.5){\vector(-1,0){4.7}}
   \put(76,13){\makebox(23,13){\shortstack[l]{Identifiers,\\structure and\\metric values}}}
   \archbox{3}{0.5}{96.7}{9}{ink}{\textbf{Governance across all components}\\[2pt]

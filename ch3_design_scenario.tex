@@ -1,15 +1,22 @@
 \clearpage
-\subsection{From historical coupling to a review decision}
-\label{sec:clash-example}
+\subsection{Design scenario}
+\label{sec:design-scenario}
+
+This subsection connects the individual layers of Section~\ref{sec:predesign} to demonstrate how CodeSkyline operates end to end and how the proposed design will be validated. It first walks through a concrete concurrent-change example tracing evidence from acquisition through the Context Model, Analysis engines, Judgment layer and Presentation handoff, and then outlines the evaluation plan covering clash forecasting, feature links and explanations, developer comprehension and runtime/storage trade-offs.
+
+\subsubsection*{From historical coupling to a review decision}
+\phantomsection\label{sec:clash-example}
 
 The conflict awareness tools discussed in \headingref{sec:conflict} motivate an early warning for concurrent work. Consider two open pull requests in \texttt{shop} with base commit \texttt{c80}. Branch A changes sign-in logic in \texttt{AuthService.java}. Branch B changes token handling in \texttt{TokenManager.java}. A file-overlap check finds no shared path.
 
 The repository connector supplies both head commits and their changes relative to the base. The Context Model resolves file identities across renames. In an illustrative file-level run ending at the base, four of ten commits touching \texttt{AuthService.java} also touched \texttt{TokenManager.java}. The History engine reports directional coupling of $4/10=40\%$ and retains the supporting commit references. The module-level result in Appendix~\ref{app:engine-formats} uses a different scope and cannot establish this file-level relationship.
 
-The Judgment layer could recommend a joint review. A city view would highlight the two files, and a pull request comment could link to the four shared commits. The 40\% describes past co-change frequency. It gives no probability of a future merge conflict. The warning identifies the exact pair of heads and must be reassessed when either changes.
+In the Judgment layer (Section~\ref{sec:judgment-layer}), Clash Forecast emits a \texttt{ClashForecastRecord} for this pair of heads with \texttt{clash\_type} set to \texttt{co\_change}, recording both files in \texttt{affected\_entity\_ids} and the four shared commits in \texttt{evidence\_refs} (plus \texttt{affected\_feature\_pins} if feature-map links exist). The 40\% describes past co-change frequency; it gives no calibrated probability of a future merge conflict, so any weighted \texttt{probability} score produced by the forecast requires validation under the evaluation plan below. If feature-map or Jira metadata is available, Business Alignment supplies a \texttt{BusinessAlignmentRecord} with a bounded \texttt{weight\_multiplier}. The Confidence layer attaches a per-pair \texttt{ConfidenceEnvelope} (via \texttt{pair\_refs}) flagging missing or stale inputs such as absent runtime contention hints or ticket tags. Finally, Policy and Gates evaluates those records without mutating them and emits a \texttt{PolicyGateVerdict} (for example, \texttt{warn} for a soft coordination rule or \texttt{deferred} if required prerequisites are missing) with \texttt{fired\_rule\_ids} and \texttt{reasons}.
 
-\subsection{Evaluation plan}
-\label{sec:evaluation-plan}
+In Presentation, the City scene builder binds \texttt{affected\_entity\_ids} to highlight the two files (and toggles uncertainty slots from \texttt{ConfidenceEnvelope}). The LLM explainer grounds any narrative in the judgment records, \texttt{fired\_rule\_ids} and listed missing, stale or contradicting signals, while Integrations post the \texttt{PolicyGateVerdict} and linked commit evidence to the pull request. The warning identifies the exact pair of heads and must be reassessed when either changes.
+
+\subsubsection*{Evaluation plan}
+\phantomsection\label{sec:evaluation-plan}
 
 \paragraph{Two outcomes for concurrent changes.}
 At the first observation of each pair of open pull requests sharing a target branch, freeze the base, both heads and all evidence then available. Replay a merge of those heads in isolation to label textual conflicts. Independently ask reviewers blinded to the forecast whether the edits require coordination, including pairs with disjoint paths. Record disagreements and adjudicate them. A pair can merge cleanly and still warrant a joint review.
