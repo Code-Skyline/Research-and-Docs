@@ -1,0 +1,131 @@
+% Paper verification -- LM-CC (Nour Khaled Mohamed).
+% Included from ch3_verification.tex as a sibling subsection, before Implications for CodeSkyline.
+% Figure: figures/fig_lockstep.png.
+
+\subsection{Code complexity from the language model's perspective}
+\label{sec:verification-lmcc}
+
+In \textbf{Rethinking Code Complexity Through the Lens of Large Language Models}, Xie, Gu, Shi and Shen~\cite{xie2026} proposed LM-CC, a complexity metric built from the uncertainty of a code language model rather than from the code's syntax alone. They reported that LM-CC correlates at about $-0.9$ with LLM success on program repair, code translation and execution reasoning \emph{after controlling for code length}, and that rewriting code to lower LM-CC improves LLM success. Since longer code is already known to be harder for LLMs, the first claim is the main contribution. Does LM-CC predict LLM success beyond what code length explains? We rerun the authors' analysis on their released data, trace where the reported correlations come from, and re-analyze the same data with methods that separate the metric from length.
+
+\subsubsection{The metric and the authors' procedure}
+
+For each program, a code language model (CodeLlama-7b in the main experiments) computes the entropy of its next-token prediction at every position, that is, how uncertain the model is about what comes next. Positions whose entropy exceeds a threshold (0.67 in the released code) mark boundaries that, together with the syntax tree, define a tree of code blocks. Two features are derived from this tree: TotalBranch, the number of child blocks, and TotalCompLevel, the sum of block depths. They are combined as
+\begin{equation}
+  \text{LM-CC} = \alpha \cdot \text{TotalBranch} + (1-\alpha)\cdot \text{TotalCompLevel}, \qquad \alpha = 0.8 .
+  \label{eq:lmcc-def}
+\end{equation}
+LLM success is the pass@1 of DeepSeek-V3, the fraction of five generated answers per program that pass all tests. The tasks are program repair (271 programs) and code translation (535 programs) from xCodeEval~\cite{khan2024xcodeeval}, and execution reasoning (162 HumanEval programs~\cite{chen2021humaneval}).
+
+The authors do not correlate the metric with success program by program. Their released script, adapted from CodeMind~\cite{liu2024codemind}, sorts the programs by the metric, cuts them into about ten groups and replaces each group by its median metric, median lines of code (LOC) and average success. On these group rows it computes a partial Spearman correlation controlling for LOC with the pingouin library~\cite{vallat2018pingouin}, repeats this for several group sizes and reports the strongest negative, significant result.
+
+\subsubsection{Evaluation procedure}
+
+We used only the authors' public repository~\cite{xie2026}, which contains their code, the programs, the DeepSeek-V3 answers and scores, and the CodeLlama-7b entropies. We ran the authors' unmodified script with the library versions they specify (pingouin~0.5.5) and with current versions (pingouin~0.7.0), since a real result should not depend on the library version. We re-implemented the metric and the grouping procedure from the paper's description to confirm that we understood the method. As a negative control, we supplied lines of code to the procedure as the metric while it also served as the length covariate, a case whose correct answer is zero.
+
+We then re-analyzed the same data with three methods that compare programs of similar length, so that length cannot drive the result: a partial Spearman correlation over all programs, which is the authors' own statistic without grouping; a Spearman correlation within ten groups of programs with similar length; and a binomial generalized linear model that predicts how many of each program's five attempts pass from a flexible length term and LM-CC, with Holm correction~\cite{holm1979} across the metrics tested. The paper reports results for four entropy models but released entropies for CodeLlama-7b only, so we recomputed the entropies of all four models on a free Kaggle GPU and repeated the analysis for each. Finally, we re-examined the paper's choice of $\alpha$ and of the entropy threshold, and its rewriting experiment.
+
+\subsubsection{Results}
+
+\paragraph{Reproduction and the 0/0 artifact.}
+The authors' script reproduces the paper's values ($-0.93$, $-0.98$, $-0.92$) with pingouin~0.5.5. With pingouin~0.7.0, the same script gives $-0.66$ for program repair and no result for the other two tasks. The released data are genuine: our recomputed CodeLlama entropies match them almost exactly (rank agreement 1.000). The cause lies in the grouping. LM-CC grows with code length, and when programs are grouped by LM-CC, averaging hides the programs that do not follow this trend, so the group medians come out in exactly the same order for LM-CC and for length (Figure~\ref{fig:lmcc-lockstep}). With metric and length in perfect rank lock-step, the length-controlled correlation
+\begin{equation}
+  r_{xy\cdot z} = \frac{r_{xy} - r_{xz}\,r_{yz}}{\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}
+  \label{eq:lmcc-partial}
+\end{equation}
+becomes $0/0$: once length is removed, nothing is left to correlate. Every headline LM-CC value comes from such a configuration. The old library version silently returns a number anyway, and that number equals the plain grouped correlation between length and success ($-0.929$, $-0.967$ and $-0.916$ in both cases). The reported $-0.9$ is therefore the length effect presented as an LM-CC effect.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_lockstep.png}
+  \caption{Program repair. Left: LM-CC against lines of code for all 271 programs (related, rank correlation 0.78). Right: after the authors' grouping, the nine group medians are in exactly the same order (rank correlation 1.00), which makes length control impossible.}
+  \label{fig:lmcc-lockstep}
+\end{figure}
+
+\paragraph{Negative control.}
+Given lines of code as the metric, the procedure reported strong associations of $-0.64$ to $-0.98$ instead of zero, depending on the ordering of programs with equal length. A procedure that detects an effect where none can exist cannot provide reliable evidence for LM-CC.
+
+\paragraph{Correct analyses.}
+Program by program, LM-CC correlates with success at $-0.25$, $-0.16$ and $-0.34$, almost exactly like lines of code alone ($-0.26$, $-0.16$, $-0.34$). Grouping inflates these values to about $-0.9$ because averaging removes the variation between individual programs, an instance of the ecological correlation fallacy~\cite{robinson1950ecological}. All three methods agree (Table~\ref{tab:lmcc-correct}): the correlations beyond length are only $-0.05$ to $-0.10$, and none of the methods finds a statistically significant effect.
+
+% Source: step4.txt, step4b_group_by_length.txt and step6_robust.txt of the LM-CC verification package.
+\begin{table}[H]
+  \centering
+  \caption{LM-CC beyond length on the authors' released data. Rows (1) and (2) are correlations (0 means no effect); row (3) is an odds ratio per standard deviation (1 means no effect). None of the three analyses is significant.}
+  \label{tab:lmcc-correct}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+    \toprule
+    & Program repair & Code translation & Exec.\ reasoning \\
+    \midrule
+    Paper (grouped)                         & $-0.93$ & $-0.97$ & $-0.92$ \\
+    (1) Partial Spearman, all programs      & $-0.08$ & $-0.05$ & $-0.05$ \\
+    \quad 95\% interval                     & [$-0.21$, 0.03] & [$-0.14$, 0.04] & [$-0.22$, 0.11] \\
+    (2) Spearman within length groups       & $-0.05$ & $-0.06$ & $-0.10$ \\
+    \quad $p$                               & 0.42 & 0.20 & 0.21 \\
+    (3) Binomial GLM, odds ratio            & 0.76 & 0.58 & 1.27 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\paragraph{Other entropy models.}
+The same pattern holds for all four entropy models in the paper (Table~\ref{tab:lmcc-models}). Across the 36 model, task and metric results (LM-CC, TotalCompLevel and TotalBranch), the authors' procedure returns a value in 32, and 30 of these are lock-step values equal to the length-only correlation. The correct LM-CC correlation ranges from $-0.05$ to $-0.09$ and is never significant. The procedure is also unstable: with our recomputed DeepSeek-Coder entropies, the paper's $-0.88$, $-0.94$ and $-0.93$ become $-0.73$, $-0.83$ and $-0.80$.
+
+% Source: summary.csv of the Kaggle GPU run.
+\begin{table}[H]
+  \centering
+  \caption{LM-CC across four entropy models. Authors: their procedure on our recomputed entropies. Lock: 0/0 lock-step configuration. Length: grouped correlation of length with success in the same groups. Correct: program-level partial correlation (all $p > 0.1$).}
+  \label{tab:lmcc-models}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrlrr@{}}
+    \toprule
+    Model & Task & Paper & Authors & Lock & Length & Correct \\
+    \midrule
+    CodeLlama-7b        & Repair      & $-0.93$ & $-0.93$ & yes & $-0.929$ & $-0.076$ \\
+                        & Translation & $-0.97$ & $-0.97$ & yes & $-0.967$ & $-0.049$ \\
+                        & Reasoning   & $-0.92$ & $-0.94$ & yes & $-0.937$ & $-0.046$ \\
+    \midrule
+    DeepSeek-Coder-6.7b & Repair      & $-0.88$ & $-0.73$ & no  & $-0.782$ & $-0.087$ \\
+                        & Translation & $-0.94$ & $-0.83$ & yes & $-0.833$ & $-0.066$ \\
+                        & Reasoning   & $-0.93$ & $-0.80$ & yes & $-0.803$ & $-0.055$ \\
+    \midrule
+    Phi-3-mini-4k       & Repair      & $-0.80$ & $-0.87$ & yes & $-0.867$ & $-0.086$ \\
+                        & Translation & $-0.88$ & $-0.93$ & yes & $-0.929$ & $-0.061$ \\
+                        & Reasoning   & $-0.91$ & $-0.91$ & yes & $-0.912$ & $-0.082$ \\
+    \midrule
+    Qwen2.5-Coder-1.5B  & Repair      & $-0.87$ & none    & --  & --       & $-0.093$ \\
+                        & Translation & $-0.95$ & $-0.89$ & yes & $-0.888$ & $-0.063$ \\
+                        & Reasoning   & $-0.84$ & $-0.91$ & yes & $-0.912$ & $-0.072$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\paragraph{The paper's settings.}
+The paper justifies $\alpha = 0.8$ with an ablation and describes the entropy threshold as a percentile, whereas the code uses a fixed value. For every $\alpha$ from 0 to 1 and three readings of the threshold, the authors' procedure returns $-0.7$ to $-0.98$. In every case where it returns a value, this is a lock-step value equal to the length correlation, so the procedure cannot tell settings apart or support the choice of $\alpha = 0.8$. The correct analysis is close to zero for all of them.
+
+\paragraph{The rewriting experiment.}
+The released rewritten programs allow the second claim to be examined program by program (Table~\ref{tab:lmcc-rewrite}). The averages reproduce exactly, but most programs are unchanged and the rewrites also shortened the code, so any gain cannot be credited to LM-CC rather than length. The paper also reports no run-to-run noise baseline, that is, how much results vary when the same code is evaluated twice.
+
+% Source: step5.txt of the LM-CC verification package.
+\begin{table}[H]
+  \centering
+  \caption{Rewriting to lower LM-CC (Table~3 of~\cite{xie2026}; the pass@1 values match it exactly), with the per-program breakdown the paper does not report. For execution reasoning, counts are test cases (60 programs, three inputs each).}
+  \label{tab:lmcc-rewrite}
+  \small
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+    \toprule
+    & Program repair & Code translation & Exec.\ reasoning \\
+    \midrule
+    Pass@1 original (\%)            & 13.4 & 42.2 & 94.1 \\
+    Pass@1 rewritten (\%)           & 16.2 & 46.5 & 95.0 \\
+    Improved / worse / unchanged    & 7 / 3 / 48 & 15 / 8 / 76 & 13 / 8 / 159 \\
+    Code length change (\%)         & $-5$ & $-10$ & $-18$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\paragraph{A small real signal.}
+TotalBranch, the branching component of LM-CC, has a small but consistent length-independent effect on code translation ($r \approx -0.12$ to $-0.13$, $p < 0.01$) for all four entropy models and in every correct analysis. Combining it with TotalCompLevel into LM-CC dilutes this signal.
+
+\subsubsection{Limitations}
+
+DeepSeek-V3's answers could not be regenerated, because its official endpoint has been retired and third-party access is paid. Our analysis therefore uses the authors' released answers, which is where the flaw lies. The code summarization task, the other task models and one ablation could not be checked, because their data were not released. The entropies of the three models other than CodeLlama-7b were recomputed in 16-bit precision with our own mapping for their tokenizers, so the authors' exact values for these models cannot be confirmed. Finally, with 162 to 535 programs per task, a very small effect ($|r| < 0.1$) cannot be distinguished from zero, so the results bound any effect of LM-CC beyond length as small rather than prove that it is absent.

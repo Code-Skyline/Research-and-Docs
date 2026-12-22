@@ -174,8 +174,13 @@ M.~Sepidband, H.~Taherkhani, S.~Wang, and H.~Hemmati, ``Enhancing {LLM}-based
 \BIBentrySTDinterwordspacing
 
 \bibitem{xie2026}
-Z.~Xie \emph{et~al.}, ``{LM-CC}: Entropy-guided code complexity from the
-  language model's perspective,'' 2026.
+\BIBentryALTinterwordspacing
+C.~Xie, X.~Gu, Y.~Shi, and B.~Shen, ``Rethinking code complexity through the
+  lens of large language models,'' Proc. International Conference on Machine
+  Learning (ICML), 2026, arXiv:2602.07882. Code:
+  \url{https://github.com/xchen121/lm-cc}. [Online]. Available:
+  \url{https://arxiv.org/abs/2602.07882}
+\BIBentrySTDinterwordspacing
 
 \bibitem{munozbaron2020}
 M.~Mu{\~n}oz~Bar{\'o}n, M.~Wyrich, and S.~Wagner, ``An empirical validation of
@@ -381,6 +386,38 @@ D.~Cotroneo, C.~Improta, and P.~Liguori, ``Artifact for the paper
   \texttt{703f9e3}, 2026. [Online]. Available:
   \url{https://github.com/Abdelrahman-Nasr6161/paper-verification/tree/703f9e3/replication}
 \BIBentrySTDinterwordspacing
+
+\bibitem{khan2024xcodeeval}
+M.~A.~M. Khan \emph{et~al.}, ``{xCodeEval}: An execution-based large scale
+  multilingual multitask benchmark for code understanding, generation,
+  translation and retrieval,'' in \emph{Proc. Annual Meeting of the Association
+  for Computational Linguistics (ACL)}, 2024.
+
+\bibitem{chen2021humaneval}
+\BIBentryALTinterwordspacing
+M.~Chen \emph{et~al.}, ``Evaluating large language models trained on code,''
+  2021, arXiv:2107.03374. [Online]. Available:
+  \url{https://arxiv.org/abs/2107.03374}
+\BIBentrySTDinterwordspacing
+
+\bibitem{liu2024codemind}
+\BIBentryALTinterwordspacing
+C.~Liu, S.~D. Zhang, A.~R. Ibrahimzada, and R.~Jabbarvand, ``{CodeMind}: A
+  framework for challenging large language models for code reasoning,'' 2024,
+  arXiv:2402.09664. [Online]. Available: \url{https://arxiv.org/abs/2402.09664}
+\BIBentrySTDinterwordspacing
+
+\bibitem{vallat2018pingouin}
+R.~Vallat, ``Pingouin: Statistics in {Python},'' \emph{Journal of Open Source
+  Software}, vol.~3, no.~31, p. 1026, 2018.
+
+\bibitem{holm1979}
+S.~Holm, ``A simple sequentially rejective multiple test procedure,''
+  \emph{Scandinavian Journal of Statistics}, vol.~6, no.~2, pp. 65--70, 1979.
+
+\bibitem{robinson1950ecological}
+W.~S. Robinson, ``Ecological correlations and the behavior of individuals,''
+  \emph{American Sociological Review}, vol.~15, no.~3, pp. 351--357, 1950.
 
 \bibitem{steinbrueckner2013understanding}
 F.~Steinbr{\"u}ckner and C.~Lewerentz, ``Understanding software evolution with

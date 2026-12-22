@@ -277,11 +277,15 @@ This replication covers two of the four original benchmarks (excluding LeetCode 
 
 % Add any remaining paper verification here as a sibling subsection, before Implications for CodeSkyline.
 
+\input{ch3_lmcc_verification}
+
 \subsection{Implications for CodeSkyline}
 \label{sec:verification-implications}
 
-Taken together, the two replications point to concrete requirements for how CodeSkyline records evidence and interprets metrics.
+Taken together, the three verifications point to concrete requirements for how CodeSkyline records evidence and interprets metrics.
 
 From the comparison of human-written and AI-generated code (Section~\ref{sec:verification-ai}), CodeSkyline should retain rule identifiers for filtering, a status per target and analyzer for coverage, and a run manifest linking results to versioned inputs and settings. A manifest can explain a stored result even when the original inputs have expired and a rerun is impossible.
 
 From the complexity-guided feedback replication (Section~\ref{sec:verification-complexity}), four further design lessons follow. First, static complexity scores should not be presented as correctness predictors unless evaluated against a majority-class baseline with discrimination metrics such as AUC and balanced accuracy. Second, empirical quality findings are dataset-dependent---here, the HumanEval and MBPP relationships reversed---so metrics must be interpreted alongside repository and task context. Third, proxy checks such as LLM-generated self-tests must be kept separate from authoritative test verdicts, with their error rates exposed before driving automated edits or gates. Fourth, claims that targeted metric feedback outperforms plain regeneration require a non-targeted control arm such as random-metric selection.
+
+From the LM-CC verification (Section~\ref{sec:verification-lmcc}), CodeSkyline should not present LM-CC as a validated complexity metric, because it behaves almost entirely like code length, which CodeSkyline already shows directly. AI-aware metrics remain a research hypothesis that may be offered as a clearly labeled experimental feature, with TotalBranch as the most promising candidate.
