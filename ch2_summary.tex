@@ -14,6 +14,9 @@ The literature review leads to three conclusions that shape CodeSkyline.
 \medskip\noindent\textbf{Static metrics.}\par\nobreak\smallskip
 Static metrics are largely dominated by code size and cannot rank the severity of defects, whereas repository-history measures such as relative churn and change coupling supply the priority signal that static analysis lacks. AI-generated code weakens per-function metrics further (Section~\ref{sec:metrics-summary}).
 
+\label{sec:metrics-summary}%
+Cyclomatic complexity, Halstead measures and the Maintainability Index rate AI-generated code as equal to or better than human-written code, but once length is controlled they say little about LLM task success~\cite{xie2026}. Security findings, size-normalized churn and coupling hold up better, and regression-aware metrics such as ZRR and EvoScore evaluate agent changes~\cite{chen2026}.
+
 \medskip\noindent\textbf{Dynamic analysis.}\par\nobreak\smallskip
 Dynamic analysis fills the blind spots of static analysis, and the building blocks for low-overhead, standardized, multi-language runtime collection and for city-style trace visualization already exist (Section~\ref{sec:dyn-lit}). They were, however, developed separately and for other purposes, and none of them joins runtime evidence with commit history or uses traffic to prioritize engineering work. Since static metrics are poor predictors of bug severity (Section~\ref{sec:metrics-summary}), the traffic signal that the dynamic component can supply is the natural complement. Section~\ref{sec:dyn-gapsection} analyzes the remaining cost, language and validation limits as design gaps.
 
@@ -27,3 +30,64 @@ The market survey indicates that existing tools address codebase understanding f
 \medskip\noindent\textbf{Implications for CodeSkyline}\par\nobreak\smallskip
 
 Together, these findings support the positioning of CodeSkyline as a forward-looking tool that joins historical coupling with in-flight work and runtime evidence. They define the requirements that the system design must satisfy, and Section~\ref{sec:dyn-gapsection} derives the corresponding design implications and gaps for the dynamic component, which frame the design and evaluation work in the following chapters.
+
+Table~\ref{tab:selection} translates the findings on metrics into a provisional metric selection for CodeSkyline, and Table~\ref{tab:ai-implications} lists what AI-assisted development adds. The ratings are the team's own assessment, not claims of the cited papers.
+
+{\small
+\begin{longtable}{@{}P{4.6cm}P{2.4cm}P{6.6cm}@{}}
+  \caption{Provisional relevance of the reviewed metrics to CodeSkyline (team assessment).}
+  \label{tab:selection} \\
+  \toprule
+  \textbf{Metric} & \textbf{Relevance} & \textbf{Intended role} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Metric} & \textbf{Relevance} & \textbf{Intended role} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  LOC / LLOC & High & Building footprint; normalizer for other metrics \\
+  Cyclomatic complexity & High & Building height; hotspot analysis (complexity $\times$ change frequency) \\
+  CE, FO & High & Outgoing dependencies per module (district reliance, coupling lines) \\
+  CBO, NII/NOI & Medium--High & Inter-district bridges; directional traffic \\
+  Cognitive complexity, NL & Medium & Understandability; structural anomaly alerts \\
+  LCOM (improved variant) & Medium & One ingredient of God-class detection \\
+  WMC, RFC & Low--Medium & Largely redundant with CC, CBO and LOC \\
+  DIT, NOC, NOA/NOD & Low & Most classes score near the same value \\
+  Halstead suite, MI & Low & Redundant with LOC and CC; show raw CC and LOC instead \\
+  PI, ML, NBD & Low & Fallbacks (e.g., PI for unparsable languages) \\
+  \texttt{size.run}, \texttt{size.hot} & High & Separate live code from dead code; hot core \\
+  \texttt{receiverArity}, \texttt{receiverCache\-MissRate} & High & Coupling and erosion missed by static parsers \\
+  \texttt{lockDensity}, \texttt{threadDensity}, \texttt{allocatedBytesHotspot} & High & Contention and collision candidates \\
+  Relative churn, change coupling & High & Priority signal; hidden dependencies \\
+\end{longtable}
+}
+
+{\small
+\begin{longtable}{@{}P{5.2cm}P{6.4cm}P{1.8cm}@{}}
+  \caption{Implications of AI-assisted development for CodeSkyline (team assessment).}
+  \label{tab:ai-implications} \\
+  \toprule
+  \textbf{Implication} & \textbf{Evidence} & \textbf{Relevance} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Implication} & \textbf{Evidence} & \textbf{Relevance} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Keep change history and coupling as the core risk signal, not per-function static metrics & AI code scores better on complexity yet is less secure; classical metrics mostly measure length; AI additions bring implicit coupling & High \\
+  Normalize every count by size & Counts track size while density stays flat; one lint rule skews totals & High \\
+  Treat fast re-churn (code rewritten within weeks of landing) as a regeneration signal and a collision-risk input & Relative churn is the most reliable legacy metric; AI shifts work from refactoring to regeneration & High \\
+  Learn metric weights per repository and explain each warning by each metric's contribution & Shapley values identify the key metrics per codebase instead of fixed weights & High \\
+  Use regression-aware metrics (ZRR) & Novel metrics (Table~\ref{tab:ai-novel}) & High \\
+  Compute call graphs and dependencies with deterministic tools and give the results to the AI engine as evidence to explain, rather than letting it infer them & LLMs do poorly on call graphs and data flow~\cite{su2026} & High \\
+  Base ownership and bus factor on reviews and approvals as well as authorship & With agents writing code, who reviewed it matters more than who wrote it & Medium \\
+  Explain coupling links caused by duplicated code, since copies must change together & Rising copy/paste in AI-assisted code & Medium \\
+  Expose coupling and hotspot data to coding agents as repository context & Repository-aware context is a standard remedy for AI maintainability decay & Medium \\
+  Offer an optional agent-friendliness view based on LM-CC & Simplifying model-perceived complexity improves LLM performance, but the score is model-dependent & Medium \\
+  Estimate agent cost per file from size and coupling & Cleaner code cut agent input tokens by about 7\%; security prompts added 16--22\% code with no benefit & Low \\
+\end{longtable}
+}
