@@ -382,4 +382,29 @@ D.~Cotroneo, C.~Improta, and P.~Liguori, ``Artifact for the paper
   \url{https://github.com/Abdelrahman-Nasr6161/paper-verification/tree/703f9e3/replication}
 \BIBentrySTDinterwordspacing
 
+\bibitem{steinbrueckner2013understanding}
+F.~Steinbr{\"u}ckner and C.~Lewerentz, ``Understanding software evolution with
+  software cities,'' \emph{Information Visualization}, vol.~12, no.~2, 2013.
+
+\bibitem{pfahler2020visualizing}
+F.~Pfahler, R.~Minelli, C.~Nagy, and M.~Lanza, ``Visualizing evolving software
+  cities,'' in \emph{Proceedings of the IEEE Working Conference on Software
+  Visualization (VISSOFT)}, 2020, pp. 22--26.
+
+\bibitem{scheibel2018evocells}
+W.~Scheibel, C.~Weyand, and J.~D{\"o}llner, ``{EvoCells} -- a treemap layout
+  algorithm for evolving tree data,'' in \emph{Proceedings of the 13th
+  International Joint Conference on Computer Vision, Imaging and Computer
+  Graphics Theory and Applications (IVAPP)}, 2018, pp. 273--280.
+
+\bibitem{bruls2000squarified}
+M.~Bruls, K.~Huizing, and J.~J. van Wijk, ``Squarified treemaps,'' in
+  \emph{Data Visualization 2000: Proceedings of the Joint Eurographics and IEEE
+  TCVG Symposium on Visualization}, 2000, pp. 33--42.
+
+\bibitem{github_requiredchecks}
+{GitHub}, ``Troubleshooting required status checks,''
+  \url{https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks},
+  2026, accessed: 2026-12-22.
+
 \end{thebibliography}

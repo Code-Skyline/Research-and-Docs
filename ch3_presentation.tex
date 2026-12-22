@@ -1,0 +1,182 @@
+% Presentation layer pre-design. Loaded by \input{ch3_presentation}.
+% The preamble must load tikz with:
+%   \usetikzlibrary{positioning,arrows.meta,fit}
+
+\tikzset{
+  cs box/.style={draw,rectangle,align=center,font=\small,
+                 minimum height=10mm,inner sep=3pt},
+  cs layer/.style={draw,rectangle,inner sep=2.5mm},
+  cs arrow/.style={-{Stealth[length=2mm]},semithick}
+}
+
+\subsection{Presentation layer pre-design}
+\label{sec:presentation}
+
+The Presentation layer is the last layer in Figure~\ref{fig:logical-architecture}. It delivers stored
+results to people through a city view, an explainer and the pull request. It
+reads identifiers, structure and metric values from the Context Model and
+the six record types of the Judgment layer (Section~\ref{sec:judgment-layer}). It computes no
+metric, score or verdict of its own (Figure~\ref{fig:pres-io}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=5mm and 9mm]
+  \node[cs box,minimum width=3.7cm] (judg)
+       {\textbf{Judgment}\\ \footnotesize four main records,\\
+        \footnotesize confidence, verdict};
+  \node[cs box,minimum width=3.7cm,below=9mm of judg] (model)
+       {\textbf{Context Model}\\ \footnotesize identifiers, structure,\\
+        \footnotesize metric values};
+  \node[cs box,minimum width=3.6cm,right=17mm of judg,yshift=5mm] (city)
+       {\textbf{City scene builder}};
+  \node[cs box,minimum width=3.6cm,below=of city] (llm)
+       {\textbf{LLM explainer}\\ \footnotesize reads only};
+  \node[cs box,minimum width=3.6cm,below=of llm] (integ)
+       {\textbf{Integrations}};
+  \node[cs layer,fit=(city)(llm)(integ)] (layer) {};
+  \node[font=\small\bfseries,above=1mm of layer] {Presentation};
+  \node[cs box,minimum width=3.2cm,right=10mm of city] (browser)
+       {\textbf{Browser}\\ \footnotesize city with time axis};
+  \node[cs box,minimum width=3.2cm,right=10mm of llm] (chat)
+       {\textbf{Chat panel}\\ \footnotesize cited answers};
+  \node[cs box,minimum width=3.2cm,right=10mm of integ] (gh)
+       {\textbf{Pull request}\\ \footnotesize check and comment};
+  \draw[cs arrow] (judg.east) -- (layer.west |- judg.east);
+  \draw[cs arrow] (model.east) -- (layer.west |- model.east);
+  \draw[cs arrow] (city) -- (browser);
+  \draw[cs arrow] (llm) -- (chat);
+  \draw[cs arrow] (integ) -- (gh);
+\end{tikzpicture}
+\caption{Inputs, components and destinations of the Presentation layer.}
+\label{fig:pres-io}
+\end{figure}
+
+\subsubsection{Component responsibilities and outputs}
+
+Table~\ref{tab:pres-components} extends the consumer contract of
+Table~\ref{tab:judgment-consumption} with the output of each component.
+
+\begin{table}[!htbp]
+\centering
+\caption{Presentation layer components, inputs, outputs and design notes.}
+\label{tab:pres-components}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{1.9cm} Y Y Y@{}}
+\toprule
+\textbf{Component} & \textbf{Inputs required} & \textbf{Output and role} &
+\textbf{Notes} \\
+\midrule
+City scene builder & Structure, size, complexity and dependencies per file; health, clash
+and technical debt records with their envelopes. &
+A scene with the fixed positions of all files and their appearance at each
+point in time. & The server prepares the
+scene and the browser renders it. \\
+LLM explainer & A question and the current view; metric results; the four
+main records, envelopes and fired rules. & An answer divided into claims with evidence and caveats, and instructions
+that highlight it in the city. & Uses a key supplied
+by the user (Table~\ref{tab:architecture-roles}). Receives no write access. \\
+Integrations & \texttt{PolicyGateVerdict}; clash forecasts and envelopes;
+\texttt{waiver} and \texttt{entitlement\_scope}. &
+A check status and one summary comment per pull request. & GitHub first. Other hosts and MCP are optional capabilities. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{City scene builder.} A file is a building and a directory is a
+district. Following Table~\ref{tab:selection}, lines of code set the footprint and
+cyclomatic complexity sets the height. Height is labeled as complexity and
+not as risk, since static complexity does not reliably predict correctness
+(Section~\ref{sec:verification-implications}). The health score sets the color. The user can switch the
+color to ownership or, where telemetry exists, to traffic. A
+clash forecast is drawn as an arc between the affected files, and
+\texttt{regression\_flag} adds a marker. The time axis uses release tags, or
+30-day windows when a repository has few tags, and ends at the current head
+of the default branch. Clash forecasts appear only there, since they
+concern open work. The city states which commit was last analyzed, because a
+full analysis follows merges to the main branch and can lag behind the newest
+commits (Section~\ref{sec:acquisition-predesign}).
+
+Understanding how components connect was the difficulty most often reported
+in the user survey (Section~\ref{sec:user-survey}). Selecting a building therefore draws lines to
+the files it depends on and to the files that often change with it. The two
+kinds of line look different, because a co-change link can exist without a
+dependency in the code. Lines are drawn only for the selection, as showing
+all of them would hide the city.
+
+Layouts should stay stable and reveal detail on demand (\headingref{sec:dyn-design}), so
+buildings should keep their place when the user moves through time. Stable
+layouts have been proposed by arranging the city along
+streets~\cite{steinbrueckner2013understanding}, by modeling the system's
+evolution~\cite{pfahler2020visualizing} and by changing a treemap
+locally~\cite{scheibel2018evocells}. We propose a simpler candidate: one
+squarified treemap~\cite{bruls2000squarified} over all files that exist in
+any displayed slice. Each file keeps one lot, and only its building changes.
+The cost is empty space where files are absent, and lots may move when a new
+slice requires a new layout.
+
+\paragraph{LLM explainer.} The model retrieves data through a small set of
+read-only tools and returns an answer divided into claims. Ordinary code
+then checks that each cited identifier was retrieved and that each number
+matches its evidence. Claims that fail are removed. If none remains, the
+explainer states that the stored data cannot answer the question. These
+checks cannot establish that a conclusion follows from its evidence, so
+unsupported claims are also counted in the evaluation.
+
+\paragraph{Integrations.} The gate status is translated into a check status
+and never softened or strengthened: \texttt{pass} becomes a success,
+\texttt{block} a failure, and \texttt{warn}, \texttt{waived} and
+\texttt{deferred} become neutral. GitHub accepts a neutral result for a
+required check~\cite{github_requiredchecks}, so only \texttt{block} can stop
+a merge. A summary comment lists the fired rules,
+reasons and clash forecasts with their evidence commits, and links to the
+affected files in the city. Linking a software city from a code review has
+been shown for ExplorViz (Section~\ref{sec:existing-tools}). Later results update the same
+comment. A
+clash forecast depends on two heads, so a push to one branch may require an
+update on the pull request of the other. Results for commits that are no
+longer branch heads are not posted.
+
+Posting needs write permission, whereas the credentials of the acquisition
+layer are read-only (Section~\ref{sec:acquisition-predesign}). Integrations therefore use a separate
+permission limited to checks and comments. The posted check also returns to
+the repository connector as a CI status. It has to be recognized as
+CodeSkyline's own output, so that a verdict does not become evidence for
+later judgments.
+
+\subsubsection{Presentation rules}
+
+The following rules apply to all three components.
+
+\paragraph{Read-only access.} No component writes to the Context Model or
+changes a record, and each read respects the access rules set by Governance.
+All outputs therefore show the same stored value, as
+Section~\ref{sec:architecture-principles} requires.
+
+\paragraph{Traceable values.} Each displayed value keeps a reference to its
+result or record. Annotations written by the Semantic LLM are marked as
+inferred.
+
+\paragraph{Visible gaps.} An unknown value is never displayed as zero, and a file that
+could not be measured looks different from one that does not exist. The
+\texttt{ConfidenceEnvelope} of a record is shown with that record: as an
+uncertainty style in the city, a caveat on a claim or a note in the comment.
+Traffic obtained from sampled telemetry is labeled as sampled.
+
+\paragraph{Uncalibrated scores.} The \texttt{probability} of a clash
+forecast is labeled as a risk score with its severity tier. It is not
+presented as the chance of a conflict until the evaluation supports this.
+
+\subsubsection{Evaluation}
+
+City-style views have been shown to be feasible but have not been compared
+with conventional views in the reviewed work (finding F6, Section~\ref{sec:dynamic-findings-list}). We
+therefore treat faster comprehension as a hypothesis. The design scenario
+tests it against a two-dimensional dashboard with the same evidence. These
+tasks also show whether users can learn the three-dimensional view with little
+setup, a concern raised in the survey.
+
+Three measures are added for this layer: rendering speed on large
+repositories, which the survey also named as an adoption barrier; empty space
+and building movement compared with a treemap recomputed for each slice; and
+the number of repeated or outdated posts.

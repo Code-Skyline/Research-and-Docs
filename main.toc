@@ -145,18 +145,29 @@
 \contentsline {subsection}{\numberline {3.4.6}Judgment layer pre-design}{53}{subsection.3.4.6}%
 \contentsline {subsubsection}{Component responsibilities and records}{53}{section*.114}%
 \contentsline {subsubsection}{Next-layer consumption}{54}{section*.115}%
-\contentsline {subsection}{\numberline {3.4.7}Design scenario}{55}{subsection.3.4.7}%
-\contentsline {paragraph}{Two outcomes for concurrent changes.}{55}{section*.120}%
-\contentsline {paragraph}{Feature links and explanations.}{56}{section*.121}%
-\contentsline {paragraph}{Developer comprehension.}{56}{section*.122}%
-\contentsline {paragraph}{Traffic and storage.}{56}{section*.123}%
-\contentsline {chapter}{\numberline {A}User Survey Questionnaire}{57}{appendix.A}%
-\contentsline {chapter}{\numberline {B}Acquisition Event Formats}{58}{appendix.B}%
-\contentsline {paragraph}{Reading the examples.}{58}{section*.128}%
-\contentsline {paragraph}{Shared conventions.}{58}{section*.129}%
-\contentsline {paragraph}{Example events.}{58}{section*.130}%
-\contentsline {chapter}{\numberline {C}Analysis Engine Data Formats}{60}{appendix.C}%
-\contentsline {paragraph}{Reading the examples.}{60}{section*.132}%
-\contentsline {paragraph}{Shared conventions.}{60}{section*.133}%
-\contentsline {chapter}{\numberline {D}Judgment Layer Record Formats}{67}{appendix.D}%
-\contentsline {paragraph}{Shared conventions.}{67}{section*.140}%
+\contentsline {subsection}{\numberline {3.4.7}Presentation layer pre-design}{55}{subsection.3.4.7}%
+\contentsline {subsubsection}{Component responsibilities and outputs}{55}{section*.116}%
+\contentsline {paragraph}{City scene builder.}{55}{section*.117}%
+\contentsline {paragraph}{LLM explainer.}{56}{section*.118}%
+\contentsline {paragraph}{Integrations.}{56}{section*.119}%
+\contentsline {subsubsection}{Presentation rules}{56}{section*.120}%
+\contentsline {paragraph}{Read-only access.}{56}{section*.121}%
+\contentsline {paragraph}{Traceable values.}{56}{section*.122}%
+\contentsline {paragraph}{Visible gaps.}{56}{section*.123}%
+\contentsline {paragraph}{Uncalibrated scores.}{56}{section*.124}%
+\contentsline {subsubsection}{Evaluation}{57}{section*.125}%
+\contentsline {subsection}{\numberline {3.4.8}Design scenario}{58}{subsection.3.4.8}%
+\contentsline {paragraph}{Two outcomes for concurrent changes.}{58}{section*.130}%
+\contentsline {paragraph}{Feature links and explanations.}{59}{section*.131}%
+\contentsline {paragraph}{Developer comprehension.}{59}{section*.132}%
+\contentsline {paragraph}{Traffic and storage.}{59}{section*.133}%
+\contentsline {chapter}{\numberline {A}User Survey Questionnaire}{60}{appendix.A}%
+\contentsline {chapter}{\numberline {B}Acquisition Event Formats}{61}{appendix.B}%
+\contentsline {paragraph}{Reading the examples.}{61}{section*.138}%
+\contentsline {paragraph}{Shared conventions.}{61}{section*.139}%
+\contentsline {paragraph}{Example events.}{61}{section*.140}%
+\contentsline {chapter}{\numberline {C}Analysis Engine Data Formats}{63}{appendix.C}%
+\contentsline {paragraph}{Reading the examples.}{63}{section*.142}%
+\contentsline {paragraph}{Shared conventions.}{63}{section*.143}%
+\contentsline {chapter}{\numberline {D}Judgment Layer Record Formats}{70}{appendix.D}%
+\contentsline {paragraph}{Shared conventions.}{70}{section*.150}%
