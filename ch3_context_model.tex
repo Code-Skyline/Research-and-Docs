@@ -1,0 +1,74 @@
+% Pre-design of the Context Model. Loaded by \input{ch3_context_model}
+% between the Acquisition and Analysis engine subsections.
+
+\subsection{Context Model pre-design}
+\label{sec:context-model}
+
+The Context Model connects acquisition, analysis and the components that use the results (Figure~\ref{fig:logical-architecture}). It resolves identities, retains evidence references and results, and registers metric definitions. It does not compute metrics; the engines retrieve source files on demand and calculate them.
+
+\subsubsection{Component responsibilities and outputs}
+
+Figure~\ref{fig:cm-io} shows what the model receives and provides, and Table~\ref{tab:cm-components} lists its responsibilities.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+    ctxbox/.style={draw,rectangle,align=center,font=\small,minimum height=12mm,minimum width=4cm,inner sep=3pt},
+    ctxarrow/.style={-{Stealth[length=2mm]},semithick}]
+  \node[ctxbox] (model) {\textbf{Context Model}\\ \footnotesize resolve, link, store};
+  \node[ctxbox,left=14mm of model,yshift=8mm] (acq) {\textbf{Acquisition}\\ \footnotesize raw events};
+  \node[ctxbox,left=14mm of model,yshift=-8mm] (eng) {\textbf{Analysis engines}\\ \footnotesize results, annotations};
+  \node[ctxbox,right=14mm of model,yshift=16mm] (read) {\textbf{Analysis engines}\\ \footnotesize evidence};
+  \node[ctxbox,right=14mm of model] (judg) {\textbf{Judgment}\\ \footnotesize evidence, measurements};
+  \node[ctxbox,right=14mm of model,yshift=-16mm] (pres) {\textbf{Presentation}\\ \footnotesize identifiers, structure,\\ \footnotesize metric values};
+  \draw[ctxarrow] (acq.east) -- (model.west);
+  \draw[ctxarrow] (eng.east) -- (model.west);
+  \draw[ctxarrow] (model.east) -- (read.west);
+  \draw[ctxarrow] (model.east) -- (judg.west);
+  \draw[ctxarrow] (model.east) -- (pres.west);
+\end{tikzpicture}
+\caption{Inputs and outputs of the Context Model.}
+\label{fig:cm-io}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Context Model components, inputs, outputs and design notes.}
+  \label{tab:cm-components}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\linewidth}{@{}P{2.3cm}YYY@{}}
+    \toprule
+    \textbf{Component} & \textbf{Inputs required} & \textbf{Output and role} & \textbf{Notes} \\
+    \midrule
+    Identity resolution & Raw events, commit hashes, ticket keys, the alias table and span code locations. & Stable identifiers that join the sources, including files across renames. & Repeated events are harmless. \\
+    Evidence and results store & Evidence references, engine results, annotations and run manifests. & Retained records, traceable to a revision and their inputs. & Source text and raw traces are not persisted. \\
+    Metric catalog & Metric definitions and optional custom formulas. & One definition per metric version, with unit and scope. & Engines calculate the values. \\
+    Access to the model & Requests for a repository and revision. & Evidence, identifiers, structure and metric values. & Governance rules apply; Presentation only reads. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Identity resolution}
+
+The acquisition layer delivers raw events whose identities are unresolved (Section~\ref{sec:acquisition-predesign}). The Context Model joins repository and runtime events through the commit hash, tracker and repository events through the ticket key, and people through an alias table (Table~\ref{tab:acq-keys}). It maps runtime activity to files and modules using the service name and, where available, the code-location attributes of spans. It also resolves file identities across renames. Delivery is at least once without a global order, and a stable event identifier makes a repeated event harmless. The model may ask a connector to fetch a missing range.
+
+\subsubsection{Shared identity and revision}
+
+Engines exchange evidence exclusively through the Context Model. Consumers obtain identifiers, structure and metric values from the same model. A query may target any known commit, including the head of an open branch. If a branch advances, its earlier measurements remain associated with the commit that was analyzed.
+
+\subsubsection{Metric definitions and results}
+
+The model records each metric's definition, unit, scope and version. Domain engines calculate their own measures, and Metric Composition evaluates formulas over those results. For each analysis run, the model retains a manifest keyed by run ID with the request, resolved input versions, analyzer and rule versions, settings and time cutoff for mutable records (Section~\ref{sec:analysis-contract}). Stored values can be traced to their inputs. Custom formulas and their dependencies are an optional part of the metric catalog.
+
+\subsubsection{Access to the model}
+
+The reads of the analysis engines are listed in Table~\ref{tab:evidence-reads}, and their inputs and outputs in Table~\ref{tab:engine-facts}. A read may be satisfied from retained records or by fetching data through the appropriate connector.
+
+Reads respect the access rules set by Governance.
+
+\subsubsection{Retention and coverage}
+
+The Git host remains the source of file contents. CodeSkyline retains revision and entity identifiers, paths and blob references, compact change records, versioned definitions, results and provenance. Source text, parsed trees, full diffs and raw traces stay out of the persistent analysis records (Section~\ref{sec:evidence-access}).
+
+A missing observation is not treated as zero, and the latest revision is never substituted for the requested one. Gaps and access failures are reported. Stored results remain identifiable when the original evidence is no longer available, but a fresh analysis requires that evidence.
