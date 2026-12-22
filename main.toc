@@ -20,146 +20,143 @@
 \contentsline {subsubsection}{Do Code LLMs Perform Static Analysis?}{14}{section*.15}%
 \contentsline {subsubsection}{Other Findings}{14}{section*.16}%
 \contentsline {subsection}{\numberline {2.1.4}Summary and Implications for CodeSkyline}{14}{subsection.2.1.4}%
-\contentsline {section}{\numberline {2.2}Dynamic Analysis and Runtime Observability}{16}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}Introduction and Scope}{16}{subsection.2.2.1}%
-\contentsline {subsubsection}{Purpose and Questions}{17}{section*.17}%
-\contentsline {subsubsection}{Roadmap}{17}{section*.18}%
-\contentsline {subsection}{\numberline {2.2.2}Foundations of Dynamic Analysis}{17}{subsection.2.2.2}%
-\contentsline {subsubsection}{Mapping Observed Behavior to Code}{17}{section*.19}%
-\contentsline {subsubsection}{Requirements for Dynamic Metrics}{18}{section*.20}%
-\contentsline {subsection}{\numberline {2.2.3}Techniques for Collecting Runtime Behavior}{19}{subsection.2.2.3}%
-\contentsline {subsubsection}{Dynamic Binary Instrumentation: Valgrind}{19}{section*.21}%
-\contentsline {subsubsection}{Kernel-Level Tracing with eBPF: GAPP}{19}{section*.22}%
-\contentsline {subsubsection}{Discussion: Choosing a Collection Layer}{19}{section*.23}%
-\contentsline {subsection}{\numberline {2.2.4}Distributed Tracing}{19}{subsection.2.2.4}%
-\contentsline {subsubsection}{Dapper}{20}{section*.24}%
-\contentsline {subsubsection}{DeepFlow}{20}{section*.25}%
-\contentsline {subsubsection}{Comparison}{20}{section*.26}%
-\contentsline {subsection}{\numberline {2.2.5}Standardization: OpenTelemetry and Interoperability}{21}{subsection.2.2.5}%
-\contentsline {subsubsection}{Principles of OpenTelemetry-Based Observability}{21}{section*.27}%
-\contentsline {subsubsection}{OpenTelemetry for Software Visualization}{21}{section*.28}%
-\contentsline {subsubsection}{Interoperability from Kieker to OpenTelemetry}{21}{section*.29}%
-\contentsline {subsection}{\numberline {2.2.6}Multilingual Dynamic Analysis}{21}{subsection.2.2.6}%
-\contentsline {subsubsection}{The Landscape of Multilingual Programs}{22}{section*.30}%
-\contentsline {subsubsection}{Language-Agnostic Dynamic Analysis}{22}{section*.31}%
-\contentsline {subsubsection}{Relevance}{22}{section*.32}%
-\contentsline {subsection}{\numberline {2.2.7}Trace-Based Software Visualization}{22}{subsection.2.2.7}%
-\contentsline {subsubsection}{ExplorViz}{22}{section*.33}%
-\contentsline {subsubsection}{SynchroVis}{23}{section*.34}%
-\contentsline {subsubsection}{Relevance}{23}{section*.35}%
-\contentsline {subsection}{\numberline {2.2.8}Discussion and Observations}{23}{subsection.2.2.8}%
-\contentsline {subsubsection}{Comparison of the Reviewed Work}{23}{section*.36}%
-\contentsline {subsubsection}{Cross-Cutting Observations}{24}{section*.37}%
-\contentsline {paragraph}{Cost determines where observation is possible.}{24}{section*.38}%
-\contentsline {paragraph}{Transparency is moving down the stack.}{24}{section*.39}%
-\contentsline {paragraph}{Standards solve transport, not meaning.}{24}{section*.40}%
-\contentsline {paragraph}{Language independence has a price.}{24}{section*.41}%
-\contentsline {paragraph}{Visualization is demonstrated, not validated.}{24}{section*.42}%
-\contentsline {subsection}{\numberline {2.2.9}Gap Analysis and Implications for the Design}{25}{subsection.2.2.9}%
-\contentsline {subsubsection}{Implications for the Design}{25}{section*.43}%
-\contentsline {subsubsection}{Design Gaps Analysis}{25}{section*.44}%
-\contentsline {section}{\numberline {2.3}Market Survey}{26}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Landscape of Existing Tools and Building Blocks}{26}{subsection.2.3.1}%
-\contentsline {paragraph}{SonarQube.}{27}{section*.45}%
-\contentsline {paragraph}{CodeScene.}{27}{section*.46}%
-\contentsline {paragraph}{CodeCity.}{27}{section*.47}%
-\contentsline {paragraph}{CodeCharta.}{27}{section*.48}%
-\contentsline {paragraph}{Engineering intelligence platforms.}{28}{section*.49}%
-\contentsline {paragraph}{LLM-based review assistants.}{28}{section*.50}%
-\contentsline {paragraph}{Codebase mapping.}{28}{section*.51}%
-\contentsline {paragraph}{Dynamic software cities.}{28}{section*.52}%
-\contentsline {paragraph}{Academic prototypes.}{28}{section*.53}%
-\contentsline {paragraph}{Commercial platforms.}{28}{section*.54}%
-\contentsline {paragraph}{Open-source frameworks.}{29}{section*.55}%
-\contentsline {paragraph}{Academic background.}{29}{section*.56}%
-\contentsline {paragraph}{Limitations common to the surveyed layers.}{29}{section*.57}%
-\contentsline {subsection}{\numberline {2.3.2}Comparative Feature Analysis}{29}{subsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.3.3}Exploratory User Survey}{31}{subsection.2.3.3}%
-\contentsline {paragraph}{Reported difficulties.}{31}{section*.58}%
-\contentsline {paragraph}{Feature demand.}{31}{section*.59}%
-\contentsline {paragraph}{Adoption barriers.}{31}{section*.60}%
-\contentsline {paragraph}{Design implications.}{32}{section*.61}%
-\contentsline {paragraph}{Limitations of the survey.}{32}{section*.62}%
-\contentsline {subsection}{\numberline {2.3.4}Market Positioning, Gap, and Limitations}{32}{subsection.2.3.4}%
-\contentsline {paragraph}{Expected strengths of CodeSkyline.}{32}{section*.63}%
-\contentsline {paragraph}{Anticipated limitations of our proposed system.}{32}{section*.64}%
-\contentsline {section}{\numberline {2.4}Summary and Implications}{33}{section.2.4}%
+\contentsline {subsection}{\numberline {2.1.5}Dynamic Analysis: Scope and Foundations}{16}{subsection.2.1.5}%
+\contentsline {subsubsection}{Foundations of Dynamic Analysis}{17}{section*.17}%
+\contentsline {paragraph}{Mapping observed behavior to code.}{17}{section*.18}%
+\contentsline {paragraph}{Requirements for dynamic metrics.}{18}{section*.19}%
+\contentsline {subsection}{\numberline {2.1.6}Collecting, Tracing and Standardizing Runtime Data}{18}{subsection.2.1.6}%
+\contentsline {subsubsection}{Dynamic Binary Instrumentation: Valgrind}{18}{section*.20}%
+\contentsline {subsubsection}{Kernel-Level Tracing with eBPF: GAPP}{19}{section*.21}%
+\contentsline {subsubsection}{Choosing a Collection Layer}{19}{section*.22}%
+\contentsline {subsubsection}{Distributed Tracing}{19}{section*.23}%
+\contentsline {paragraph}{Dapper.}{19}{section*.24}%
+\contentsline {paragraph}{DeepFlow.}{20}{section*.25}%
+\contentsline {paragraph}{Comparison.}{20}{section*.26}%
+\contentsline {subsubsection}{Standardization: OpenTelemetry and Interoperability}{20}{section*.27}%
+\contentsline {paragraph}{Principles.}{20}{section*.28}%
+\contentsline {paragraph}{Use for software visualization.}{20}{section*.29}%
+\contentsline {paragraph}{Interoperability with Kieker.}{21}{section*.30}%
+\contentsline {subsection}{\numberline {2.1.7}Multilingual Analysis and Trace Visualization}{21}{subsection.2.1.7}%
+\contentsline {subsubsection}{Multilingual Dynamic Analysis}{21}{section*.31}%
+\contentsline {paragraph}{The landscape.}{21}{section*.32}%
+\contentsline {paragraph}{Language-agnostic analysis.}{21}{section*.33}%
+\contentsline {paragraph}{Relevance.}{21}{section*.34}%
+\contentsline {subsubsection}{Trace-Based Software Visualization}{22}{section*.35}%
+\contentsline {paragraph}{ExplorViz.}{22}{section*.36}%
+\contentsline {paragraph}{SynchroVis.}{22}{section*.37}%
+\contentsline {paragraph}{Relevance.}{22}{section*.38}%
+\contentsline {subsection}{\numberline {2.1.8}Synthesis, Gaps and Design Implications}{22}{subsection.2.1.8}%
+\contentsline {subsubsection}{Comparison of the Reviewed Work}{22}{section*.39}%
+\contentsline {subsubsection}{Cross-Cutting Observations}{23}{section*.40}%
+\contentsline {paragraph}{Cost determines where observation is possible.}{23}{section*.41}%
+\contentsline {paragraph}{Transparency is moving down the stack.}{23}{section*.42}%
+\contentsline {paragraph}{Standards solve transport, not meaning.}{24}{section*.43}%
+\contentsline {paragraph}{Language independence has a price.}{24}{section*.44}%
+\contentsline {paragraph}{Visualization is demonstrated, not validated.}{24}{section*.45}%
+\contentsline {subsubsection}{Implications for the Design}{24}{section*.46}%
+\contentsline {subsubsection}{Design Gaps Analysis}{24}{section*.47}%
+\contentsline {section}{\numberline {2.2}Market Survey}{25}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Landscape of Existing Tools and Building Blocks}{25}{subsection.2.2.1}%
+\contentsline {paragraph}{SonarQube.}{26}{section*.48}%
+\contentsline {paragraph}{CodeScene.}{26}{section*.49}%
+\contentsline {paragraph}{CodeCity.}{26}{section*.50}%
+\contentsline {paragraph}{CodeCharta.}{27}{section*.51}%
+\contentsline {paragraph}{Engineering intelligence platforms.}{27}{section*.52}%
+\contentsline {paragraph}{LLM-based review assistants.}{27}{section*.53}%
+\contentsline {paragraph}{Codebase mapping.}{27}{section*.54}%
+\contentsline {paragraph}{Dynamic software cities.}{27}{section*.55}%
+\contentsline {paragraph}{Academic prototypes.}{27}{section*.56}%
+\contentsline {paragraph}{Commercial platforms.}{28}{section*.57}%
+\contentsline {paragraph}{Open-source frameworks.}{28}{section*.58}%
+\contentsline {paragraph}{Academic background.}{28}{section*.59}%
+\contentsline {paragraph}{Limitations common to the surveyed layers.}{28}{section*.60}%
+\contentsline {subsection}{\numberline {2.2.2}Comparative Feature Analysis}{29}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Exploratory User Survey}{29}{subsection.2.2.3}%
+\contentsline {paragraph}{Reported difficulties.}{31}{section*.61}%
+\contentsline {paragraph}{Feature demand.}{31}{section*.62}%
+\contentsline {paragraph}{Adoption barriers.}{31}{section*.63}%
+\contentsline {paragraph}{Design implications.}{31}{section*.64}%
+\contentsline {paragraph}{Limitations of the survey.}{31}{section*.65}%
+\contentsline {subsection}{\numberline {2.2.4}Market Positioning, Gap, and Limitations}{31}{subsection.2.2.4}%
+\contentsline {paragraph}{Expected strengths of CodeSkyline.}{32}{section*.66}%
+\contentsline {paragraph}{Anticipated limitations of our proposed system.}{32}{section*.67}%
+\contentsline {section}{\numberline {2.3}Summary and Implications}{32}{section.2.3}%
 \contentsline {chapter}{\numberline {3}Paper Verification and Pre-Design}{34}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Introduction}{34}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Paper Verification}{34}{section.3.2}%
 \contentsline {subsection}{\numberline {3.2.1}Human-written and AI-generated code}{34}{subsection.3.2.1}%
-\contentsline {subsubsection}{Sample construction and generation}{34}{section*.65}%
-\contentsline {subsubsection}{Evaluation procedure}{34}{section*.66}%
-\contentsline {subsubsection}{Results}{35}{section*.67}%
-\contentsline {paragraph}{The two disagreements.}{35}{section*.68}%
-\contentsline {paragraph}{Sensitivity to logging rules.}{35}{section*.69}%
-\contentsline {subsubsection}{Scan coverage and reproducibility}{36}{section*.70}%
-\contentsline {subsubsection}{Limitations}{36}{section*.71}%
+\contentsline {subsubsection}{Sample construction and generation}{34}{section*.68}%
+\contentsline {subsubsection}{Evaluation procedure}{34}{section*.69}%
+\contentsline {subsubsection}{Results}{35}{section*.70}%
+\contentsline {paragraph}{The two disagreements.}{35}{section*.71}%
+\contentsline {paragraph}{Sensitivity to logging rules.}{35}{section*.72}%
+\contentsline {subsubsection}{Scan coverage and reproducibility}{36}{section*.73}%
+\contentsline {subsubsection}{Limitations}{36}{section*.74}%
 \contentsline {subsection}{\numberline {3.2.2}Complexity-guided feedback for code generation}{36}{subsection.3.2.2}%
-\contentsline {subsubsection}{Sample construction and setup}{36}{section*.72}%
-\contentsline {subsubsection}{Evaluation procedure}{37}{section*.73}%
-\contentsline {subsubsection}{Results}{37}{section*.74}%
-\contentsline {paragraph}{RQ1: Predicting Pass@1.}{37}{section*.75}%
-\contentsline {paragraph}{RQ2: Complexity differences between passed and failed code.}{38}{section*.76}%
-\contentsline {paragraph}{RQ3: Complexity feedback versus plain and random regeneration.}{38}{section*.77}%
-\contentsline {subsubsection}{Self-test validity and reproducibility}{39}{section*.78}%
-\contentsline {subsubsection}{Limitations}{40}{section*.79}%
+\contentsline {subsubsection}{Sample construction and setup}{36}{section*.75}%
+\contentsline {subsubsection}{Evaluation procedure}{37}{section*.76}%
+\contentsline {subsubsection}{Results}{37}{section*.77}%
+\contentsline {paragraph}{RQ1: Predicting Pass@1.}{37}{section*.78}%
+\contentsline {paragraph}{RQ2: Complexity differences between passed and failed code.}{38}{section*.79}%
+\contentsline {paragraph}{RQ3: Complexity feedback versus plain and random regeneration.}{38}{section*.80}%
+\contentsline {subsubsection}{Self-test validity and reproducibility}{39}{section*.81}%
+\contentsline {subsubsection}{Limitations}{40}{section*.82}%
 \contentsline {subsection}{\numberline {3.2.3}Implications for CodeSkyline}{40}{subsection.3.2.3}%
 \contentsline {section}{\numberline {3.3}Dynamic Analysis Findings}{40}{section.3.3}%
 \contentsline {subsection}{\numberline {3.3.1}Findings and strength of evidence}{41}{subsection.3.3.1}%
-\contentsline {paragraph}{F1: Standardized transport.}{41}{section*.80}%
-\contentsline {paragraph}{F2: Cost of observation.}{41}{section*.81}%
-\contentsline {paragraph}{F3: Service boundaries versus method detail.}{41}{section*.82}%
-\contentsline {paragraph}{F4: Language independence.}{41}{section*.83}%
-\contentsline {paragraph}{F5: Runtime evidence and history.}{42}{section*.84}%
-\contentsline {paragraph}{F6: Visualization not validated.}{42}{section*.85}%
+\contentsline {paragraph}{F1: Standardized transport.}{41}{section*.83}%
+\contentsline {paragraph}{F2: Cost of observation.}{41}{section*.84}%
+\contentsline {paragraph}{F3: Service boundaries versus method detail.}{41}{section*.85}%
+\contentsline {paragraph}{F4: Language independence.}{41}{section*.86}%
+\contentsline {paragraph}{F5: Runtime evidence and history.}{42}{section*.87}%
+\contentsline {paragraph}{F6: Visualization not validated.}{42}{section*.88}%
 \contentsline {subsection}{\numberline {3.3.2}Consequences for the design}{42}{subsection.3.3.2}%
 \contentsline {section}{\numberline {3.4}System Pre-Design}{43}{section.3.4}%
 \contentsline {subsection}{\numberline {3.4.1}Design objectives and rationale}{43}{subsection.3.4.1}%
 \contentsline {subsection}{\numberline {3.4.2}Logical architecture}{43}{subsection.3.4.2}%
 \contentsline {subsection}{\numberline {3.4.3}Architectural principles}{45}{subsection.3.4.3}%
-\contentsline {paragraph}{Shared identity and revision.}{45}{section*.86}%
-\contentsline {paragraph}{One definition per metric version.}{45}{section*.87}%
-\contentsline {paragraph}{Independent judgments.}{45}{section*.88}%
-\contentsline {paragraph}{LLM access.}{45}{section*.89}%
-\contentsline {paragraph}{Explicit coverage.}{45}{section*.90}%
+\contentsline {paragraph}{Shared identity and revision.}{45}{section*.89}%
+\contentsline {paragraph}{One definition per metric version.}{45}{section*.90}%
+\contentsline {paragraph}{Independent judgments.}{45}{section*.91}%
+\contentsline {paragraph}{LLM access.}{45}{section*.92}%
+\contentsline {paragraph}{Explicit coverage.}{45}{section*.93}%
 \contentsline {subsection}{\numberline {3.4.4}Acquisition layer pre-design}{46}{subsection.3.4.4}%
-\contentsline {paragraph}{Basis in the literature.}{46}{section*.91}%
-\contentsline {paragraph}{Connectors.}{46}{section*.92}%
-\contentsline {paragraph}{Repository source.}{46}{section*.93}%
-\contentsline {paragraph}{Work tracker.}{47}{section*.94}%
-\contentsline {paragraph}{Runtime source.}{47}{section*.95}%
-\contentsline {paragraph}{Acquisition triggers.}{47}{section*.96}%
-\contentsline {paragraph}{Output to the Context Model.}{47}{section*.97}%
-\contentsline {paragraph}{Verification.}{47}{section*.98}%
+\contentsline {paragraph}{Basis in the literature.}{46}{section*.94}%
+\contentsline {paragraph}{Connectors.}{46}{section*.95}%
+\contentsline {paragraph}{Repository source.}{46}{section*.96}%
+\contentsline {paragraph}{Work tracker.}{47}{section*.97}%
+\contentsline {paragraph}{Runtime source.}{47}{section*.98}%
+\contentsline {paragraph}{Acquisition triggers.}{47}{section*.99}%
+\contentsline {paragraph}{Output to the Context Model.}{47}{section*.100}%
+\contentsline {paragraph}{Verification.}{47}{section*.101}%
 \contentsline {subsection}{\numberline {3.4.5}Analysis engine pre-design}{49}{subsection.3.4.5}%
-\contentsline {subsubsection}{Engine responsibilities}{49}{section*.99}%
-\contentsline {paragraph}{Historical evidence.}{49}{section*.100}%
-\contentsline {paragraph}{Runtime scope.}{49}{section*.101}%
-\contentsline {subsubsection}{Proposed analysis contract}{50}{section*.102}%
-\contentsline {paragraph}{Request.}{50}{section*.103}%
-\contentsline {paragraph}{Result per target.}{50}{section*.104}%
-\contentsline {subsubsection}{Evidence access and retention}{51}{section*.105}%
-\contentsline {paragraph}{What persists.}{51}{section*.106}%
-\contentsline {paragraph}{Cost and replay.}{51}{section*.107}%
-\contentsline {paragraph}{Unavailable evidence.}{51}{section*.108}%
-\contentsline {subsubsection}{Worked example: coverage of a static scan}{52}{section*.109}%
-\contentsline {paragraph}{Representing absence.}{52}{section*.110}%
+\contentsline {subsubsection}{Engine responsibilities}{49}{section*.102}%
+\contentsline {paragraph}{Historical evidence.}{49}{section*.103}%
+\contentsline {paragraph}{Runtime scope.}{49}{section*.104}%
+\contentsline {subsubsection}{Proposed analysis contract}{50}{section*.105}%
+\contentsline {paragraph}{Request.}{50}{section*.106}%
+\contentsline {paragraph}{Result per target.}{50}{section*.107}%
+\contentsline {subsubsection}{Evidence access and retention}{51}{section*.108}%
+\contentsline {paragraph}{What persists.}{51}{section*.109}%
+\contentsline {paragraph}{Cost and replay.}{51}{section*.110}%
+\contentsline {paragraph}{Unavailable evidence.}{51}{section*.111}%
+\contentsline {subsubsection}{Worked example: coverage of a static scan}{52}{section*.112}%
+\contentsline {paragraph}{Representing absence.}{52}{section*.113}%
 \contentsline {subsection}{\numberline {3.4.6}Judgment layer pre-design}{53}{subsection.3.4.6}%
-\contentsline {subsubsection}{Component responsibilities and records}{53}{section*.111}%
-\contentsline {subsubsection}{Next-layer consumption}{54}{section*.112}%
+\contentsline {subsubsection}{Component responsibilities and records}{53}{section*.114}%
+\contentsline {subsubsection}{Next-layer consumption}{54}{section*.115}%
 \contentsline {subsection}{\numberline {3.4.7}Design scenario}{55}{subsection.3.4.7}%
-\contentsline {paragraph}{Two outcomes for concurrent changes.}{55}{section*.117}%
-\contentsline {paragraph}{Feature links and explanations.}{56}{section*.118}%
-\contentsline {paragraph}{Developer comprehension.}{56}{section*.119}%
-\contentsline {paragraph}{Traffic and storage.}{56}{section*.120}%
+\contentsline {paragraph}{Two outcomes for concurrent changes.}{55}{section*.120}%
+\contentsline {paragraph}{Feature links and explanations.}{56}{section*.121}%
+\contentsline {paragraph}{Developer comprehension.}{56}{section*.122}%
+\contentsline {paragraph}{Traffic and storage.}{56}{section*.123}%
 \contentsline {chapter}{\numberline {A}User Survey Questionnaire}{57}{appendix.A}%
 \contentsline {chapter}{\numberline {B}Acquisition Event Formats}{58}{appendix.B}%
-\contentsline {paragraph}{Reading the examples.}{58}{section*.125}%
-\contentsline {paragraph}{Shared conventions.}{58}{section*.126}%
-\contentsline {paragraph}{Example events.}{58}{section*.127}%
+\contentsline {paragraph}{Reading the examples.}{58}{section*.128}%
+\contentsline {paragraph}{Shared conventions.}{58}{section*.129}%
+\contentsline {paragraph}{Example events.}{58}{section*.130}%
 \contentsline {chapter}{\numberline {C}Analysis Engine Data Formats}{60}{appendix.C}%
-\contentsline {paragraph}{Reading the examples.}{60}{section*.129}%
-\contentsline {paragraph}{Shared conventions.}{60}{section*.130}%
+\contentsline {paragraph}{Reading the examples.}{60}{section*.132}%
+\contentsline {paragraph}{Shared conventions.}{60}{section*.133}%
 \contentsline {chapter}{\numberline {D}Judgment Layer Record Formats}{67}{appendix.D}%
-\contentsline {paragraph}{Shared conventions.}{67}{section*.137}%
+\contentsline {paragraph}{Shared conventions.}{67}{section*.140}%

@@ -541,23 +541,14 @@ The AI-assisted development literature adds further implications, listed in Tabl
 Finally, the literature carries an important caution for the project's goal of automatic bug prioritization by severity and traffic impact: since static metrics are poor severity predictors~\cite{mashhadi2022}, severity must come from other signals, such as traffic data from dynamic analysis and release proximity.
 
 % ------------------------------------------------------------------
-\section{Dynamic Analysis and Runtime Observability}
+\subsection{Dynamic Analysis: Scope and Foundations}
 \label{sec:dyn-lit}
-
-This section reviews the research and engineering literature on dynamic analysis, that is, the study of software through observation of its execution, and on the observability infrastructure that makes such observation practical in production. It complements the metric-oriented treatment of dynamic analysis in \headingref{sec:dynamic-metrics} and the techniques summarized in Section~\ref{sec:techniques} by asking how runtime behavior is collected, correlated, standardized and visualized.
-
-% ------------------------------------------------------------------
-\subsection{Introduction and Scope}
 \label{sec:dyn-intro}
-
-CodeSkyline is proposed as a SaaS platform that applies Behavioral Code Analysis and a four-dimensional space-time metaphor to present a codebase as a city that grows over time~\cite{team_docs}. Its design rests on three kinds of evidence: the structure of the code, the history of how it changed, and the behavior of the running system. This section reviews the third kind.
-
-The proposal states that the platform must ``ingest Git hooks and telemetry'' without slowing the monitored servers, that it should prioritize defects by their impact on high-traffic modules, and that it should present results through a client-rendered 3D interface~\cite{team_docs}. Each of these statements has a runtime component. Telemetry has to be collected from running services, possibly written in several languages. It has to be transported and stored in a form that analysis tools can consume. It has to be linked back to code entities so that a module's runtime activity can be shown next to its structure. Finally, it has to be visualized in a way that a technical lead can interpret quickly.
-
-\subsubsection{Purpose and Questions}
 \label{sec:dyn-rq}
 
-The review is organized around four questions that follow from the proposal.
+This section reviews the research and engineering literature on dynamic analysis, the study of software through observation of its execution, and on the observability infrastructure that makes such observation practical in production. It complements the metrics in \headingref{sec:dynamic-metrics} and the techniques in Section~\ref{sec:techniques} by asking how runtime behavior is collected, correlated, standardized and visualized.
+
+CodeSkyline is proposed as a SaaS platform that applies Behavioral Code Analysis and a four-dimensional space-time metaphor to present a codebase as a city that grows over time~\cite{team_docs}. Its design rests on the structure of the code, the history of its changes and the behavior of the running system; this section reviews the third. The proposal states that the platform must ``ingest Git hooks and telemetry'' without slowing the monitored servers, prioritize defects by their impact on high-traffic modules, and present results through a client-rendered 3D interface~\cite{team_docs}. Telemetry must therefore be collected from running services, possibly written in several languages, transported and stored in a consumable form, linked back to code entities and visualized so that a technical lead can interpret it quickly. Four questions follow.
 
 \begin{enumerate}[label=\textbf{RQ\arabic*.},leftmargin=*,nosep]
   \item What can be measured at runtime, and how should such measurements be defined so that they remain meaningful?
@@ -566,10 +557,8 @@ The review is organized around four questions that follow from the proposal.
   \item How has trace data been visualized to support program comprehension, in particular with the city metaphor?
 \end{enumerate}
 
-\subsubsection{Roadmap}
 \label{sec:dyn-roadmap}
-
-Figure~\ref{fig:dyn-pipeline} places the reviewed work along the path that runtime data takes in an observability pipeline, from collection to visualization. Section~\ref{sec:dyn-foundations} establishes what dynamic analysis is and what it measures. Sections~\ref{sec:dyn-collection} and~\ref{sec:dyn-tracing} cover collection at the process, kernel and service level. Section~\ref{sec:dyn-otel} reviews the standard that now connects collectors and tools. Section~\ref{sec:dyn-multilingual} addresses language diversity, and Section~\ref{sec:dyn-viz} reviews city-style trace visualization. Section~\ref{sec:dyn-synthesis} compares and discusses all thirteen works, and Section~\ref{sec:dyn-gapsection} derives the design implications and the gaps that CodeSkyline's dynamic component addresses.
+Figure~\ref{fig:dyn-pipeline} places the reviewed work along the path that runtime data takes in an observability pipeline, from collection to visualization. The review closes by comparing all thirteen works and deriving design implications and gaps (Section~\ref{sec:dyn-synthesis}).
 
 \begin{figure}[htbp]
   \centering
@@ -589,10 +578,10 @@ Figure~\ref{fig:dyn-pipeline} places the reviewed work along the path that runti
 \end{figure}
 
 % ------------------------------------------------------------------
-\subsection{Foundations of Dynamic Analysis}
+\subsubsection{Foundations of Dynamic Analysis}
 \label{sec:dyn-foundations}
 
-\subsubsection{Mapping Observed Behavior to Code}
+\paragraph{Mapping observed behavior to code.}
 \label{sec:dyn-feature}
 
 Program analysis is commonly divided into static analysis, which reasons about code without running it, and dynamic analysis, which observes actual executions (Section~\ref{sec:analysis-types}). The two have complementary weaknesses. Eisenbarth, Koschke and Simon~\cite{eisenbarth2001} state the contrast clearly in the setting of program comprehension. A conservative static analysis must overestimate which control-flow paths may be taken, so the search space for a maintainer grows. A dynamic analysis reports exactly what ran, but only for the particular execution observed, and an execution trace treats the system as a black box that gives no insight into the conditions under which a function was called.
@@ -603,10 +592,10 @@ The technique is demonstrated on two web browsers, Mosaic and Chimera, using sce
 
 For CodeSkyline, the paper provides a conceptual template. The platform also needs to relate observed behavior to code units, and the scenario-to-subprogram relation table is a simple model of that mapping. The paper also shows why a pure runtime view is insufficient: runtime evidence locates the code of interest quickly, but structural analysis is needed to delimit it.
 
-\subsubsection{Requirements for Dynamic Metrics}
+\paragraph{Requirements for dynamic metrics.}
 \label{sec:dyn-metric-reqs}
 
-Where Eisenbarth et al. ask which code implements a behavior, Dufour, Driesen, Hendren and Verbrugge~\cite{dufour2002} ask how to quantify behavior. The metric families and definitions of the report are catalogued in \headingref{sec:dynamic-metrics} (Table~\ref{tab:dynamic}); this subsection concentrates on what makes a runtime metric good and on the architecture used to compute it. Their report is aimed at compiler and runtime-system developers, but its discussion applies to any measurement-driven tool. They observe that many published benchmark descriptions rely on static measurements such as lines of code or number of methods, probably because those are easy to compute, and argue that such numbers say little about how a program behaves when it runs.
+Where Eisenbarth et al. ask which code implements a behavior, Dufour, Driesen, Hendren and Verbrugge~\cite{dufour2002} ask how to quantify behavior. The metric families and definitions of the report are catalogued in \headingref{sec:dynamic-metrics} (Table~\ref{tab:dynamic}); the focus here is on what makes a runtime metric good and on the architecture used to compute it. Their report is aimed at compiler and runtime-system developers, but its discussion applies to any measurement-driven tool. They observe that many published benchmark descriptions rely on static measurements such as lines of code or number of methods, probably because those are easy to compute, and argue that such numbers say little about how a program behaves when it runs.
 
 The authors set four requirements for a dynamic metric.
 
@@ -626,10 +615,10 @@ To compute the metrics the authors built \emph{*J}, a tool with two parts: a Jav
 Three lessons carry over to CodeSkyline. First, a dashboard of runtime indicators needs precise definitions, or its numbers cannot be compared across projects or releases. Second, the percentile form suits the proposal's aim of finding hot spots, because it expresses concentration, which is what a ``busy district'' on a city map depicts. Third, the offline, trace-to-metrics architecture shows the cost of collecting complete traces. Later work in this section exists largely to reduce that cost.
 
 % ------------------------------------------------------------------
-\subsection{Techniques for Collecting Runtime Behavior}
+\subsection{Collecting, Tracing and Standardizing Runtime Data}
 \label{sec:dyn-collection}
 
-Collection techniques differ in where they sit in the software stack, which determines what they can see, what they cost, and how much of the monitored system must change. The two papers in this subsection lie near opposite ends of that design space.
+Collection techniques differ in where they sit in the software stack, which determines what they can see, what they cost, and how much of the monitored system must change. The first two papers lie near opposite ends of that design space.
 
 \subsubsection{Dynamic Binary Instrumentation: Valgrind}
 \label{sec:dyn-valgrind}
@@ -645,10 +634,10 @@ GAPP by Nair and Field~\cite{nair2020} sits at the opposite end. It profiles ser
 
 Both tools observe unmodified programs, but Valgrind sees every value and pays with large slow-downs, whereas GAPP sees only scheduling events and pays a few per cent. The second profile is closer to what CodeSkyline can accept; its limitation is that kernel-level data describes threads and processes, not business-level operations, and must be joined with other data to be read at the level of modules and requests.
 
-\subsubsection{Discussion: Choosing a Collection Layer}
+\subsubsection{Choosing a Collection Layer}
 \label{sec:dyn-layer-choice}
 
-Taken together, Sections~\ref{sec:dyn-foundations} and~\ref{sec:dyn-collection} suggest a rule of thumb: the deeper a technique reaches into program state, the more it costs and the more it perturbs the monitored system. Table~\ref{tab:dyn-layers} summarizes the layers encountered so far.
+Taken together, the work reviewed so far suggests a rule of thumb: the deeper a technique reaches into program state, the more it costs and the more it perturbs the monitored system. Table~\ref{tab:dyn-layers} summarizes these layers.
 
 \begin{table}[htbp]
   \centering
@@ -667,91 +656,94 @@ Taken together, Sections~\ref{sec:dyn-foundations} and~\ref{sec:dyn-collection} 
 \end{table}
 
 % ------------------------------------------------------------------
-\subsection{Distributed Tracing}
+\subsubsection{Distributed Tracing}
 \label{sec:dyn-tracing}
 
 The techniques above observe a single program or machine, whereas modern services handle one user request across many processes and hosts. Distributed tracing ties together the work done on behalf of a single request. The two papers here represent two generations of the idea, one based on instrumented libraries and one based on the kernel.
 
-\subsubsection{Dapper}
+\paragraph{Dapper.}
 \label{sec:dyn-dapper}
 
 Dapper is the tracing infrastructure used in production at Google, described by Sigelman et al.~\cite{sigelman2010}. Its design goals were low overhead, application-level transparency and scalability. The data model is a \emph{trace tree} whose nodes are \emph{spans}, timestamped records of one unit of work such as an RPC, linked by parent identifiers and grouped by a shared trace identifier. Transparency comes from instrumenting a small set of common thread-control, callback and RPC libraries, so that trace context travels with the work without application changes; the authors acknowledge that non-standard control flow and batching can misattribute causality. Overhead is managed by sampling: tracing every request raised average latency by 16.3\% in a web-search workload, one request in sixteen cost about 2\%, and at one in 1024 the differences were within experimental error. The authors also regard kernel-level information as valuable for root-cause analysis but hard to attach to a user-level trace context.
 
-\subsubsection{DeepFlow}
+\paragraph{DeepFlow.}
 \label{sec:dyn-deepflow}
 
 DeepFlow by Shen et al.~\cite{shen2023} takes up that last point and challenges the assumption that applications must be instrumented. Maintaining SDKs and agents for every language and framework is costly, and application-level tracers leave blind spots in the network infrastructure. DeepFlow's agents use eBPF hooks on system calls and network interfaces to derive spans from request and response pairs, with no change to application code. It relies on \emph{implicit context propagation}, deriving parent and child relations from thread, socket and TCP sequence identifiers, and on \emph{tag-based correlation}, which attaches compactly encoded infrastructure tags to spans. The authors report production use that identified more than seventy critical performance anomalies for more than twenty companies, troubleshooting times cut from hours to minutes, and an overhead of at most 7\% in their testbed.
 
-\subsubsection{Comparison}
+\paragraph{Comparison.}
 \label{sec:dyn-tracing-compare}
 
 Dapper obtains transparency by controlling common libraries in a homogeneous environment, which gives precise causality at low cost but requires that everything pass through instrumented libraries. DeepFlow gives up that control, gaining independence from language and framework and visibility into the network, but reconstructs causality from kernel observations with identifier-based heuristics. Both rely on aggregation, encoding or sampling to stay within a data budget. For CodeSkyline, which monitors systems whose internals it cannot control, the zero-code argument is attractive, while the library-based approach explains why standard instrumentation, discussed next, remains the dominant practice.
 
 % ------------------------------------------------------------------
-\subsection{Standardization: OpenTelemetry and Interoperability}
+\subsubsection{Standardization: OpenTelemetry and Interoperability}
 \label{sec:dyn-otel}
 
-By the mid-2020s the practical answer to ``how should services emit telemetry?'' has largely become OpenTelemetry. The three papers in this subsection describe the standard, its use for software visualization, and its relation to an earlier monitoring framework.
+By the mid-2020s the practical answer to ``how should services emit telemetry?'' has largely become OpenTelemetry. Three papers describe the standard, its use for software visualization, and its relation to an earlier monitoring framework.
 
-\subsubsection{Principles of OpenTelemetry-Based Observability}
+\paragraph{Principles.}
 \label{sec:dyn-otel-principles}
 
 Yakhin~\cite{yakhin2026} reviews principles for building cloud observability with OpenTelemetry. The OpenTelemetry Protocol (OTLP) acts as a unifying transport that lets the same signals reach different back ends without application changes, and the OpenTelemetry Collector receives, enriches, filters, buffers and exports telemetry, so that changing a back end becomes a configuration change. Three collection topologies are described: a sidecar Collector per workload, a central gateway, and a managed service. Two topics bear directly on CodeSkyline. First, volume must be planned: adaptive and tail sampling keep every trace with an error or high latency and only a small share of the rest, and attributes with many unique values raise storage and query cost. Second, overhead is treated as a budget; the figures the paper collects from other studies vary widely, from reductions of up to 8.4\% in a large empirical study to throughput losses of 19--80\% in some configurations of another, and the paper attributes the spread mostly to sampling rate and per-request enrichment. The paper is a review without experiments of its own; its value here is as evidence that CodeSkyline's telemetry ingestion can build on a standard rather than a proprietary format.
 
-\subsubsection{OpenTelemetry for Software Visualization}
+\paragraph{Use for software visualization.}
 \label{sec:dyn-otel-viz}
 
 Hansen and Hasselbring~\cite{hansen2024} report experience in feeding ExplorViz, a web-based city-metaphor visualization (Section~\ref{sec:dyn-viz}), with OpenTelemetry data after the tool moved away from the Kieker framework. They compare three approaches: OpenTelemetry's automatic instrumentation, which covers service boundaries such as HTTP requests but generally not internal function calls or source-file information; the third-party inspectIT Ocelot Java agent, which instruments internal and distributed calls, even in a running JVM, and is ExplorViz's default; and instrumenting unit tests with the same agent. Because the city metaphor depends on internal program structure, they conclude that a tool covering both distributed and internal traces is needed. The paper is short and has no quantitative evaluation, but it shows the gap that matters here: standard instrumentation sees service boundaries, while a code-level visualization needs method-level detail and a mapping to code structure.
 
-\subsubsection{Interoperability from Kieker to OpenTelemetry}
+\paragraph{Interoperability with Kieker.}
 \label{sec:dyn-kieker}
 
 Reichelt et al.~\cite{reichelt2024} observe that Kieker has low overhead for gathering distributed execution traces but a record format that most analysis tools cannot read, whereas OpenTelemetry has the opposite profile. They implement a first bridging step as a stage in the TeeTime pipe-and-filter framework: Kieker control-flow records are assembled into execution traces and exported as OpenTelemetry spans via gRPC or to Zipkin. The approach is demonstrated by sending traces from the TeaStore reference application into ExplorViz, and the paper reports no measurements. Its contribution here is to show that monitoring formats of earlier research tools can be mapped onto the standard, which makes it realistic for CodeSkyline to accept data from several sources.
 
 % ------------------------------------------------------------------
-\subsection{Multilingual Dynamic Analysis}
+\subsection{Multilingual Analysis and Trace Visualization}
+\label{sec:dyn-multilingual-viz}
+
+\subsubsection{Multilingual Dynamic Analysis}
 \label{sec:dyn-multilingual}
 
-Real systems, and especially the heterogeneous customer codebases CodeSkyline targets, combine languages. The two papers in this subsection treat that problem.
+Real systems, and especially the heterogeneous customer codebases CodeSkyline targets, combine languages. Two papers treat that problem.
 
-\subsubsection{The Landscape of Multilingual Programs}
+\paragraph{The landscape.}
 \label{sec:dyn-landscape}
 
 Furia and Tiwari~\cite{furia_tiwari} survey how multilingual programming complicates specification and analysis. They classify multilingual programs by the level at which languages communicate (API, shared intermediate representation, native interface, and system level through inter-process or network communication), and note that differences in type systems, memory models and idioms mean an analysis can cross a language boundary only if the interface specification captures the relevant information. The survey concentrates on static reasoning, but it points out that for data flow through operating-system calls, dynamic analysis such as taint tracking is the most viable approach, and that progress has so far been mostly bottom-up, driven by concrete vulnerabilities at language interfaces.
 
-\subsubsection{Language-Agnostic Dynamic Analysis}
+\paragraph{Language-agnostic analysis.}
 \label{sec:dyn-agnostic}
 
 Yang, Li and Cai~\cite{yang2022} ask whether dynamic analysis can be made independent of language, given that most real-world software is multilingual. The state-of-the-art approach, Orbs, computes dynamic slices by repeatedly deleting lines, recompiling and checking whether the queried value changes. Replicating it on ten real-world multilingual projects, the authors found it impractical: within 24 hours queries finished for only three subjects, the slices that did finish contained more than half of the executed lines, and the method needs per-system scripts and recompilation, so it cannot be used without complete source code. They attribute this to the language-agnostic design itself. Their alternative splits the analysis into a language-specific data-harvesting step and a language-independent analysis step that communicate through inter-process communication; preliminary experiments on Java--C programs computed all cross-unit dynamic data dependencies correctly. The central message is that a balance between independence and practicality is the sensible goal.
 
-\subsubsection{Relevance}
+\paragraph{Relevance.}
 \label{sec:dyn-multilingual-relevance}
 
 Dapper, DeepFlow and OpenTelemetry all give a partial answer to language diversity: a common data model for traces, with per-language adapters at the edge. The multilingual papers explain why this is the pragmatic choice, since heavy uniform language-agnostic analysis does not scale whereas a thin language-specific collection layer feeding a language-neutral analysis layer does. This matches the architecture sketched in the proposal, where ingestion is separate from analysis and communication between services is strictly typed~\cite{team_docs}.
 
 % ------------------------------------------------------------------
-\subsection{Trace-Based Software Visualization}
+\subsubsection{Trace-Based Software Visualization}
 \label{sec:dyn-viz}
 
 The final stage of the pipeline presents runtime data to people. The two papers reviewed here, both from the Kiel software engineering group, use the city metaphor, in which packages become districts and classes become buildings, to support program comprehension. This is the same metaphor CodeSkyline adopts, and the same one on which the software-city tools of the market survey (Section~\ref{sec:existing-tools}) are based.
 
-\subsubsection{ExplorViz}
+\paragraph{ExplorViz.}
 \label{sec:dyn-explorviz}
 
 Fittkau et al.~\cite{explorviz_zoom} address large software landscapes, such as applications in a cloud, where communication and component usage often go unknown. They propose a live visualization with a 2D \emph{landscape level} view of nodes, applications and their communication, and a 3D city-metaphor \emph{system level} view of a single system's internals. Monitoring records, for example from Kieker, are reduced in parallel on worker nodes, aggregated with a run-time model of the landscape, and transformed into a view-specific visualization model. Scalability comes from revealing detail on demand; the layout is kept stable to preserve the viewer's mental model; and a time-shift mode lets users pause the live view and move through traces. The paper presents the approach with an example landscape and no controlled user evaluation, and lists evaluating comprehension support as an open issue.
 
-\subsubsection{SynchroVis}
+\paragraph{SynchroVis.}
 \label{sec:dyn-synchrovis}
 
 Waller et al.~\cite{waller2013} focus on concurrency, which static information alone cannot explain. SynchroVis combines static structure from source analysis with dynamic behavior from monitoring traces in one city: buildings have a ground floor for the class and upper floors for run-time instances, calls are colored arrows with one color per thread, a thread building shows started threads, and a semaphore building shows monitors and semaphores in the color of the holding thread, with blocking drawn as dashed arrows so waiting threads and potential deadlocks become visible. Feasibility is shown with an open-source implementation on the dining-philosophers scenario and on the structure of the Vuze BitTorrent client; the authors state that it is the first tool to visualize concurrency in the city metaphor, and name a space-saving layout algorithm and better scalability as planned work.
 
-\subsubsection{Relevance}
+\paragraph{Relevance.}
 \label{sec:dyn-viz-relevance}
 
 The two papers show that city-style visualization of runtime data is feasible and useful for comprehension, and they offer encodings that CodeSkyline can reuse or adapt: district and building for structure, color for thread or service, arrows for calls, stacked floors for instances, and on-demand detail for scale. They also show what is missing. Both rely on a running system under observation, neither reports a controlled comparison with conventional 2D tools, and neither combines the live view with the history of the code. The tool of Fittkau et al.\ supports only a short time window in live mode, with a replay facility, while CodeSkyline aims at a timeline that spans the life of the codebase.
 
 % ------------------------------------------------------------------
-\subsection{Discussion and Observations}
+\subsection{Synthesis, Gaps and Design Implications}
 \label{sec:dyn-synthesis}
 
 \subsubsection{Comparison of the Reviewed Work}
@@ -792,7 +784,7 @@ Table~\ref{tab:dyn-compare} compares the thirteen papers on the dimensions that 
 \subsubsection{Cross-Cutting Observations}
 \label{sec:dyn-observations}
 
-Several themes recur across the papers.
+Five themes recur across the papers.
 
 \paragraph{Cost determines where observation is possible.}
 The papers range from slow-downs of one to two orders of magnitude~\cite{nethercote2007}, through offline trace analysis~\cite{dufour2002}, to overheads of a few per cent~\cite{nair2020,shen2023} and sampled tracing that is within experimental error~\cite{sigelman2010}. Every low-cost design achieves its figure by observing less: scheduling events instead of values, a sample of requests instead of all of them, or spans at service boundaries instead of every call. Overhead is therefore best treated as an explicit budget, as Yakhin argues~\cite{yakhin2026}, and not as a by-product.
@@ -810,11 +802,7 @@ The most language-neutral dynamic analysis is also the least practical~\cite{yan
 City-based trace visualizations exist and are expressive~\cite{explorviz_zoom,waller2013}, but the reviewed papers show them through examples and not through user studies against conventional alternatives.
 
 % ------------------------------------------------------------------
-\subsection{Gap Analysis and Implications for the Design}
 \label{sec:dyn-gapsection}
-
-This subsection turns the review into consequences for CodeSkyline: first the design principles that the literature supports, then the gaps it leaves open.
-
 \subsubsection{Implications for the Design}
 \label{sec:dyn-design}
 
