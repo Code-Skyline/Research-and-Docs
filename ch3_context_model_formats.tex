@@ -1,0 +1,58 @@
+\chapter{Context Model Record Formats}
+\label{app:context-model-formats}
+
+This appendix gives proposed formats for Section~\ref{sec:context-model} (p.~\pageref{sec:context-model}). The examples use repository \texttt{shop} at commit \texttt{c80}. All sample values are illustrative. Raw events use the envelope of Table~\ref{tab:acq-envelope}.
+
+\paragraph{File identity.}
+A renamed file keeps one identifier.
+\begin{small}
+\begin{verbatim}
+{ "file_id": "file-01", "repository": "shop", "commit": "c80",
+  "path": "src/shop/AuthService.java", "blob_id": "b17",
+  "previous_paths": ["src/AuthService.java"] }
+\end{verbatim}
+\end{small}
+
+\paragraph{Person alias.}
+The alias table maps the identities of different sources to one person.
+\begin{small}
+\begin{verbatim}
+{ "person_id": "dev-1",
+  "emails": ["a@example.org"],
+  "vendor_user_ids": ["u-1138"] }
+\end{verbatim}
+\end{small}
+
+\paragraph{Metric definition.}
+\begin{small}
+\begin{verbatim}
+{ "key": "nloc", "version": 1, "catalog_version": 3,
+  "unit": "lines", "scope": ["file", "function"] }
+\end{verbatim}
+\end{small}
+
+\paragraph{Run manifest.}
+The manifest records what a run used (Section~\ref{sec:analysis-contract}).
+\begin{small}
+\begin{verbatim}
+{ "run_id": "scan-17", "repository": "shop", "commit": "c80",
+  "engine": "static", "engine_version": "2.1",
+  "configuration": "java-rules-v2", "catalog_version": 3,
+  "targets": ["file-01", "file-02", "file-03"],
+  "input": { "snapshot_id": "tree-c80",
+             "metric_keys": ["nloc", "fan_out"] },
+  "time_cutoff": "2026-12-01T09:20:00Z" }
+\end{verbatim}
+\end{small}
+
+\paragraph{Unknown values.}
+A value that cannot be established is \texttt{null}, and a numeric zero is a measured value.
+\begin{small}
+\begin{verbatim}
+{ "target": "fn-login", "commit": "c80",
+  "metrics": { "cc": 2, "fan_out": null },
+  "status": "partial",
+  "diagnostics": [ { "path": "metrics.fan_out",
+                     "reason": "unresolved call" } ] }
+\end{verbatim}
+\end{small}

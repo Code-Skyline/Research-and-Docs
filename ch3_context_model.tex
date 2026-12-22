@@ -72,3 +72,9 @@ Reads respect the access rules set by Governance.
 The Git host remains the source of file contents. CodeSkyline retains revision and entity identifiers, paths and blob references, compact change records, versioned definitions, results and provenance. Source text, parsed trees, full diffs and raw traces stay out of the persistent analysis records (Section~\ref{sec:evidence-access}).
 
 A missing observation is not treated as zero, and the latest revision is never substituted for the requested one. Gaps and access failures are reported. Stored results remain identifiable when the original evidence is no longer available, but a fresh analysis requires that evidence.
+
+Appendix~\ref{app:context-model-formats} gives proposed formats of the main records.
+
+\subsubsection{Evaluation}
+
+The design is to be checked on the history of real repositories. File identities resolved across renames are compared with a hand-labeled sample. Further measurements are the share of runtime events and pull requests that can be joined to a commit or ticket, whether repeated and reordered events lead to the same state, and the retained bytes per revision. No results are available yet.
