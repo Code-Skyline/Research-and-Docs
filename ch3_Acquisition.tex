@@ -1,0 +1,34 @@
+% Pre-design of the Acquisition layer. Include inside the System Pre-Design section with
+% \input{ch3_acquisition}. Requires tikz (arrows.meta, positioning, fit, backgrounds).
+% Event formats are in Appendix~\ref{app:acquisition-formats} (ch3_acquisition_formats.tex).
+
+\subsection{Acquisition layer pre-design}
+\label{sec:acquisition-predesign}
+
+The acquisition layer obtains evidence from the repository source, the work tracker and the runtime source and hands it to the Context Model in one common form. A connector obtains and reshapes data. It does not resolve identities, link sources to each other or compute metrics, because those tasks belong to the Context Model and the engines.
+
+\paragraph{Basis in the literature.}
+The design follows the findings F1 to F5 of Section~\ref{sec:dynamic-findings}. The layer accepts OTLP through a Collector, enforces a configurable overhead and volume budget with sampling that keeps errors and slow requests, makes method-level instrumentation an opt-in, emits one language-neutral event and requires every runtime event to carry the deployed commit.
+
+\paragraph{Connectors.}
+Each source has one connector per vendor behind a single interface (Figure~\ref{fig:acq-layout}). A webhook announces a change and the connector then fetches the data; a periodic reconciliation poll recovers events whose webhook was lost. Every event has a stable identifier derived from the vendor identifier, so repeating it is harmless. The repository source is required in the community edition. The work tracker and the runtime source are optional, and a missing source degrades the system as an unreachable one does. Credentials are read-only and scoped to the repositories, projects and services that the customer connects.
+
+\input{figures/fig_acquisition_layout}
+
+\paragraph{Repository source.}
+Code and history are read with Git, which is the same for every host. Pull requests, reviews and CI status come from the host's REST interface, and only that adapter differs between GitHub, GitLab and Bitbucket. After a push, pull request, review or CI webhook, the connector verifies the signature, drops duplicates, queues the event and acknowledges at once. A worker runs an incremental \texttt{git fetch} and requests the pull request, its reviews and its CI status, so the cost follows the size of the change and not the size of the repository. Author identities stay unresolved, and the commit hash is the key that other sources use to join this one. GHTorrent mirrors a host's event stream and Perceval offers one entry point to many repository back ends. This connector combines both ideas but is live, limited to one customer's repositories and independent of the host.
+
+\paragraph{Work tracker.}
+The \texttt{vendor} setting selects the adapter for the tracker's REST interface and webhooks. Trackers define their own fields and workflows, so the connector normalizes only a small core: key, type, status category, parent, assignee, timestamps and links. A versioned per-source field mapping names the custom fields that matter, unmapped fields are kept as extras, and an unexpected or missing field makes the event partial and does not stop the connector. An event that cannot be read is quarantined and counted in the health report. The tracker carries no commit hash. Its link to code is the ticket key found in commit messages, branch names and pull request titles.
+
+\paragraph{Runtime source.}
+Services push telemetry, and no webhook is involved. The SDK or agent in each monitored service sends OTLP over gRPC or HTTP to the Collector. The receiver accepts it, the processors batch it, ensure that each event carries the deployed commit, apply tail sampling and limit attributes with many distinct values, and the exporter passes the result to the runtime connector. Sources that do not use OTLP enter through a bridge or an additional receiver. An event without a valid commit tag is emitted as partial and cannot be joined to the commit history.
+
+\paragraph{Acquisition triggers.}
+Acquisition is event-driven and always on, because the clash forecast needs current open-branch heads, and a daily batch would leave the view up to a day old. The total volume is the same as with a batch, but the load is spread out and does not exhaust the host's API limits in a burst. Full analysis is triggered by merges to the main branch and debounced, and a daily reconciliation poll serves as a safety net. Only the runtime source adds overhead to a customer's own servers.
+
+\paragraph{Output to the Context Model.}
+All connectors emit one raw event envelope with the fields \texttt{event\_id}, \texttt{source\_id}, \texttt{kind}, \texttt{type}, \texttt{occurred\_at}, \texttt{ingested\_at}, \texttt{subject}, \texttt{payload} and \texttt{provenance}. Identities in \texttt{subject} stay unresolved, and no number is computed here, since every value must come from the metric catalog. Delivery is at-least-once without a global order. Each event states whether it is full, partial or sampled, and the layer keeps a cursor per source and reports its health: lag, errors, quarantined events and the remaining share of the host's API allowance. The Context Model joins sources through the commit hash (repository and runtime), the ticket key (tracker and repository) and an alias table of people. It may also ask a connector to fetch a missing range. A connector must report gaps and access failures. It must never substitute the latest revision, treat absent evidence as zero or present sampled data as complete. Appendix~\ref{app:acquisition-formats} gives the event types, examples and join keys.
+
+\paragraph{Verification.}
+The runtime source can be measured. TeaStore, a Java microservice benchmark, runs in containers with the OpenTelemetry Java agent, a Collector and a fixed load below saturation. The overhead of the following conditions is compared with an uninstrumented baseline: agent attached with export disabled, all traces kept, head sampling at 10\% and 1\%, tail sampling at the Collector, and method-level instrumentation of selected classes. Each condition is run at least five times in shuffled order after a warm-up, and results are reported as means with their spread and compared with the figures from the literature. Further measurements cover the share of runtime events with a valid commit tag, the time from a host event to its availability in the Context Model, API calls and bytes per merged pull request, events recovered only by the reconciliation poll, and tracker events emitted as full, partial or quarantined. No results are available yet, and one machine, one application and one load profile show an order of magnitude, not production overhead.

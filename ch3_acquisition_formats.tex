@@ -1,0 +1,98 @@
+\chapter{Acquisition Event Formats}
+\label{app:acquisition-formats}
+
+This appendix gives the proposed formats of the acquisition layer for Section~\ref{sec:acquisition-predesign}. All sample values are illustrative.
+
+\paragraph{Reading the examples.}
+Every connector emits the envelope of Table~\ref{tab:acq-envelope}. The event types and their main payload fields are in Table~\ref{tab:acq-types}, and the keys by which the Context Model joins events of different sources are in Table~\ref{tab:acq-keys}.
+
+\paragraph{Shared conventions.}
+Identities stay unresolved in \texttt{subject}, and no derived number appears in a payload. A field that could not be established is \texttt{null}, a numeric zero is a measured value, and omission is reserved for optional fields outside the requested scope. The field \texttt{completeness} is \texttt{full}, \texttt{partial} or \texttt{sampled}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Fields of the raw event envelope.}
+  \label{tab:acq-envelope}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{3.0cm}Y@{}}
+    \toprule
+    \textbf{Field} & \textbf{Meaning} \\
+    \midrule
+    \texttt{event\_id} & Stable identifier derived from the vendor identifier, so that repeating an event is harmless \\
+    \texttt{source\_id}, \texttt{kind} & The configured source and its kind (repository, tracker or runtime) \\
+    \texttt{type} & Event type, as listed in Table~\ref{tab:acq-types} \\
+    \texttt{occurred\_at}, \texttt{ingested\_at} & Time at the source and time of reception \\
+    \texttt{subject} & Vendor references, left unresolved (author e-mail, vendor user id, ticket key, service name) \\
+    \texttt{payload} & Type-specific fields; for the tracker, the canonical core plus unmapped extras \\
+    \texttt{provenance} & Vendor, interface version, cursor and \texttt{completeness} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Event types and their main payload fields.}
+  \label{tab:acq-types}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{2.0cm}P{2.6cm}Y@{}}
+    \toprule
+    \textbf{Source} & \textbf{Type} & \textbf{Main payload fields} \\
+    \midrule
+    Repository & \texttt{commit} & hash, parent hashes, author, committer, time, message, changed files (path, status, lines added and deleted) \\
+    Repository & \texttt{branch\_head} & branch, head hash, previous hash, default-branch flag \\
+    Repository & \texttt{pull\_request} & number, state, source and target branch, head hash, changed files, times, ticket keys found in title and branch \\
+    Repository & \texttt{review} & pull request number, reviewer, state, time \\
+    Repository & \texttt{ci\_status} & hash, check name, result, time \\
+    Tracker & \texttt{work\_item} & key, type, status category, parent key, assignee, times, links, extras \\
+    Runtime & \texttt{span\_batch} & service, environment, \textbf{deployed commit}, trace and span ids, parent, span name, duration, status, selected attributes, sampling decision \\
+    Runtime & \texttt{metric\_point} & service, deployed commit, metric name, value, interval \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Example events.}
+The following abbreviated events show one event from each source.
+
+\noindent\begin{minipage}{\linewidth}
+\scriptsize
+\begin{verbatim}
+{ "event_id": "repo1:commit:9f3c2ab",   "kind": "repository",  "type": "commit",
+  "occurred_at": "2026-12-01T09:14:02Z",
+  "subject": { "author_email": "a@example.org" },
+  "payload": { "hash": "9f3c2ab", "parents": ["71d0e4c"],
+               "files": [ { "path": "src/pay.go", "status": "M",
+                            "added": 12, "deleted": 3 } ] },
+  "provenance": { "vendor": "github", "completeness": "full" } }
+
+{ "event_id": "trk1:work_item:SHOP-42:v7", "kind": "tracker", "type": "work_item",
+  "subject": { "key": "SHOP-42", "assignee": "u-1138" },
+  "payload": { "type": "story", "status_category": "in_progress",
+               "parent": "SHOP-7", "extras": { "customfield_10031": "..." } },
+  "provenance": { "vendor": "jira", "mapping_version": 3,
+                  "completeness": "full" } }
+
+{ "event_id": "run1:span_batch:b7e1", "kind": "runtime", "type": "span_batch",
+  "subject": { "service": "checkout" },
+  "payload": { "commit": "9f3c2ab", "spans": 128,
+               "sampling": "tail:errors+slow" },
+  "provenance": { "vendor": "otlp", "completeness": "sampled" } }
+\end{verbatim}
+\end{minipage}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Keys by which the Context Model joins the events of different sources.}
+  \label{tab:acq-keys}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{3.4cm}P{4.2cm}Y@{}}
+    \toprule
+    \textbf{Join} & \textbf{Key} & \textbf{Where the key comes from} \\
+    \midrule
+    Repository and runtime & Commit hash & Git (repository); deployed-commit tag set by the service or added by the Collector (runtime) \\
+    Tracker and repository & Ticket key & Found in commit messages, branch names and pull request titles \\
+    People across sources & Alias table of e-mail addresses and vendor user ids & Author fields (repository), assignee fields (tracker) \\
+    Runtime activity and code entities & Service name and, where the agent provides them, code-location attributes of spans & Runtime events; the mapping to files and modules is done by the Context Model \\
+    Repeated events & \texttt{event\_id} & Derived from the vendor identifier \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

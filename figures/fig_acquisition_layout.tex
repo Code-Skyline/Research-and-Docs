@@ -1,0 +1,60 @@
+% Requires: \usepackage{tikz} \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\begin{figure}[!htbp]
+  \centering
+  \scriptsize
+  \begin{tikzpicture}[scale=0.95, transform shape,
+      >={Stealth[length=2mm]},
+      box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, text width=2.1cm, minimum height=2.3cm},
+      hook/.style={box, dashed},
+      conn/.style={box, fill=black!6},
+      env/.style={box, fill=black!12},
+      arr/.style={->, thick}
+    ]
+    % column headings
+    \node[font=\scriptsize\bfseries] at (1.1,1.5) {Input};
+    \node[font=\scriptsize\bfseries] at (3.8,1.5) {Hook};
+    \node[font=\scriptsize\bfseries] at (9.2,1.5) {Connector};
+    \node[font=\scriptsize\bfseries] at (14.6,1.5) {Output};
+
+    % repository
+    \node[box] (r1) at (1.1,0) {\textbf{Repository source}\\Git objects\\host JSON (PRs, reviews, CI)};
+    \node[hook] (r2) at (3.8,0) {\textbf{Webhook}\\push, PR, review, CI\\+ reconciliation poll};
+    \node[conn, text width=7.6cm] (r3) at (9.2,0) {\textbf{Repository connector}\\verify signature, deduplicate, queue\\\texttt{git fetch} (incremental) + REST calls for PRs, reviews, CI\\normalize};
+
+    % tracker
+    \node[box] (t1) at (1.1,-2.9) {\textbf{Work tracker}\\vendor JSON: issues, epics, status, links, custom fields};
+    \node[hook] (t2) at (3.8,-2.9) {\textbf{Webhook}\\issue created, updated, transitioned\\+ reconciliation poll};
+    \node[conn, text width=7.6cm] (t3) at (9.2,-2.9) {\textbf{Tracker connector}\\verify signature, deduplicate, queue\\REST fetch + per-source field mapping\\canonical core + unmapped extras};
+
+    % runtime
+    \node[box] (u1) at (1.1,-6.0) {\textbf{Runtime source}\\services with SDK or agent\\OTLP spans, metrics, tagged with deployed commit};
+    \node[box] (u2) at (3.8,-6.0) {\textbf{Receiver}\\OTLP gRPC / HTTP};
+    \node[box] (u3) at (6.5,-6.0) {\textbf{Processors}\\batch\\commit tag\\tail sampling\\attribute limits};
+    \node[box] (u4) at (9.2,-6.0) {\textbf{Exporter}\\to connector};
+    \node[conn] (u5) at (11.9,-6.0) {\textbf{Runtime connector}\\normalize};
+    \begin{scope}[on background layer]
+      \node[draw, rounded corners=3pt, fill=black!3, fit=(u2)(u3)(u4), inner sep=8pt, label={[font=\scriptsize\bfseries]above:OpenTelemetry Collector}] {};
+    \end{scope}
+    \node[draw, dashed, rounded corners=2pt, align=center, text width=2.3cm, font=\tiny] (u6) at (3.8,-8.3) {other formats: bridge or receiver (e.g.\ Kieker)};
+    \node[draw, dashed, rounded corners=2pt, align=center, text width=2.3cm, font=\tiny] (u7) at (6.5,-8.3) {budget from Governance};
+
+    % envelope
+    \node[env, minimum height=8.6cm, text width=2.3cm] (env) at (14.6,-3.0)
+      {\textbf{Raw event envelope}\\[3pt]
+       \texttt{event\_id}\\\texttt{source\_id}, \texttt{kind}\\\texttt{type}\\\texttt{occurred\_at}\\\texttt{ingested\_at}\\\texttt{subject}\\\texttt{payload}\\\texttt{provenance}};
+    \node[box, minimum height=0.9cm, text width=2.3cm] (model) at (14.6,-8.3) {\textbf{Context Model}};
+
+    % arrows
+    \draw[arr] (r1) -- (r2); \draw[arr] (r2) -- (r3.west);
+    \draw[arr] (t1) -- (t2); \draw[arr] (t2) -- (t3.west);
+    \draw[arr] (u1) -- (u2); \draw[arr] (u2) -- (u3); \draw[arr] (u3) -- (u4); \draw[arr] (u4) -- (u5);
+    \draw[arr] (u6.north) -- (u2.south);
+    \draw[arr] (u7) -- (u3);
+    \draw[arr] (r3.east) -- (r3.east -| env.west);
+    \draw[arr] (t3.east) -- (t3.east -| env.west);
+    \draw[arr] (u5.east) -- (u5.east -| env.west);
+    \draw[arr] (env.south) -- (model.north);
+  \end{tikzpicture}
+  \caption{Acquisition layer design: three sources, their hooks and connectors, and the common output.}
+  \label{fig:acq-layout}
+\end{figure}

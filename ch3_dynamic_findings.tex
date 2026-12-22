@@ -1,0 +1,55 @@
+% Findings of the dynamic analysis study. Include in main.tex between ch3_verification and
+% ch3_predesign: \input{ch3_dynamic_findings}.
+
+\section{Dynamic Analysis Findings}
+\label{sec:dynamic-findings}
+
+The dynamic analysis review (Chapter~\ref{ch:background}) covers thirteen works on runtime measurement, collection, distributed tracing, OpenTelemetry, multilingual analysis and trace visualization. No replication or experiment was run for this part. The works are descriptions of tools, a standard, experience reports and demonstrations, or they report measurements for their own systems, so there is no result to replicate here. This section therefore states what the review establishes and how strong the evidence is. The findings are inputs to the design in Section~\ref{sec:predesign}, and the design's own measurements are planned in Section~\ref{sec:acquisition-predesign}.
+
+\subsection{Findings and strength of evidence}
+\label{sec:dynamic-findings-list}
+
+Table~\ref{tab:dynamic-findings} lists the six findings with their basis and the kind of evidence behind them. Evidence is graded as in Table~\ref{tab:dyn-compare}: a production report, a benchmark or replication, a demonstration, or a review without experiments of its own.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Findings of the dynamic analysis review and the evidence behind them.}
+  \label{tab:dynamic-findings}
+  \small
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\linewidth}{@{}P{0.7cm}YP{3.1cm}P{3.6cm}@{}}
+    \toprule
+    \textbf{No.} & \textbf{Finding} & \textbf{Basis} & \textbf{Kind of evidence} \\
+    \midrule
+    F1 & A standardized transport exists for runtime telemetry and older tools can be mapped onto it. & \cite{yakhin2026,reichelt2024,hansen2024} & Review; demonstration; experience report \\
+    F2 & Observation cost falls only when less is observed, so overhead must be budgeted. & \cite{nethercote2007,sigelman2010,nair2020,shen2023,yakhin2026} & Framework description; production reports; benchmarks and testbed \\
+    F3 & Standard instrumentation sees service boundaries, whereas a code-level view needs method-level detail. & \cite{hansen2024} & Experience report without measurements \\
+    F4 & Language independence has a price, and the practical design keeps a thin language-specific edge. & \cite{yang2022,furia_tiwari} & Replication on ten projects; review \\
+    F5 & Runtime evidence has not been joined with commit history or used to prioritize work. & \cite{explorviz_zoom,waller2013} & Absence in the reviewed set; demonstrations \\
+    F6 & City-style trace visualization is feasible but has not been validated against conventional views. & \cite{explorviz_zoom,waller2013} & Demonstrations; no user study \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{F1: Standardized transport.}
+OpenTelemetry, with the OTLP protocol and the Collector, lets the same signals reach different back ends and turns a change of back end into a configuration change~\cite{yakhin2026}. Hansen and Hasselbring feed a software-city tool with it~\cite{hansen2024}, and the records of the older Kieker framework can be exported to it~\cite{reichelt2024}. The evidence is a review and two reports without measurements, so the finding supports the choice of format but says nothing about its cost in a particular system.
+
+\paragraph{F2: Cost of observation.}
+The reported overheads range from a few per cent to slow-downs of a factor of ten to one hundred, and depend on what is observed. Value-level binary instrumentation is at the upper end~\cite{nethercote2007}. A production tracer sampling one request in sixteen costs about 2\% against 16.3\% when every request is traced~\cite{sigelman2010}. Kernel-level tracing reports about 4\% on average and at most about 13\%~\cite{nair2020}, and a network-centric tracer reports at most 7\% in its testbed~\cite{shen2023}. Each figure holds for the authors' own setting and each low figure comes from observing less: scheduling events, a sample of requests or spans at service boundaries. The figures are therefore comparison points and not predictions, and overhead is best treated as an explicit budget~\cite{yakhin2026}.
+
+\paragraph{F3: Service boundaries versus method detail.}
+Automatic OpenTelemetry instrumentation covers service boundaries such as HTTP requests but generally not internal function calls or source-file information, while a city metaphor depends on internal structure~\cite{hansen2024}. A tool that covers both distributed and internal traces is needed. The paper reports no measurements.
+
+\paragraph{F4: Language independence.}
+The most language-neutral dynamic analysis, which re-executes programs with lines deleted, finished queries for only three of ten real multilingual projects within 24 hours~\cite{yang2022}. The survey of multilingual analysis points to concrete interface specifications instead of one uniform analysis~\cite{furia_tiwari}. Both support a neutral data model with language-specific collection at the edge.
+
+\paragraph{F5: Runtime evidence and history.}
+The visualization works show live or recent traces and the static structure of one version~\cite{explorviz_zoom,waller2013}. None of the thirteen works combines runtime activity with the commit history of the code or ranks defects by traffic. This is gap~G1 and gap~G2 of \headingref{sec:dyn-gaps} and the starting point of CodeSkyline's runtime evidence.
+
+\paragraph{F6: Visualization not validated.}
+ExplorViz and SynchroVis show that city-style views of traces can be built~\cite{explorviz_zoom,waller2013}, but each is shown with an example, and neither is compared with conventional two-dimensional tools in a user study. This finding concerns the Presentation layer, and it is recorded here because it limits any claim that the city view shortens comprehension time.
+
+\subsection{Consequences for the design}
+\label{sec:dynamic-findings-consequences}
+
+The findings lead to five requirements for the layer that obtains runtime evidence. It accepts OTLP through a Collector and bridges other formats (F1). It enforces a configurable overhead and volume budget with sampling that keeps errors and slow requests (F2). Method-level instrumentation is an opt-in for selected modules (F3). It emits one language-neutral event (F4). Every runtime event carries the deployed commit, which is the key that joins it to history (F5). Section~\ref{sec:acquisition-predesign} applies these requirements, and F6 is left to the Presentation layer.
