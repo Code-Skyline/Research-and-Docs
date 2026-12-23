@@ -1,0 +1,19 @@
+% Section 1.2 -- Proposed Solution: CodeSkyline.
+% Loaded from main.tex via \input{ch1/ch1_proposed_solution}.
+% Conventions: bold-only emphasis (\textbf); no \emph, \textit, \underline, or \headingref.
+
+\section{Proposed Solution: CodeSkyline}
+\label{sec:intro-solution}
+
+To address this gap, we propose \textbf{CodeSkyline}, a web-based platform that renders a Git repository as an interactive \textbf{three-dimensional city} extended along a \textbf{fourth, temporal dimension} derived from commit history~\cite{team_docs}. Its central contribution is \textbf{combining historical change coupling with live, in-flight work}---open branches and pull requests, optionally enriched with issue-tracker context---to highlight where concurrent changes are likely to collide before they are merged (Section~\ref{sec:positioning}). Removing either historical coupling or in-flight work eliminates this predictive capability rather than merely degrading it.
+
+CodeSkyline is conceived as an \textbf{open-core product} accessible directly through a web browser with minimal setup: a community core operates on standard repository data, while optional capabilities extend it for teams that need additional integrations, runtime insights, or organizational controls. Conceptually, the platform brings together four complementary perspectives (Section~\ref{sec:market-survey}):
+
+\begin{itemize}[nosep]
+  \item \textbf{Static analysis:} Measures source-code structure, complexity, dependencies, and rule findings at a given commit without executing the program, while preserving enough provenance to explain aggregate totals.
+  \item \textbf{Dynamic analysis (optional):} Incorporates sampled runtime behavior---such as traffic, errors, and observed dependencies---associated with the deployed revision so execution evidence can be viewed alongside code history~\cite{yakhin2026,hansen2024}.
+  \item \textbf{Feature-based analysis:} Connects commits, pull requests, and execution activity to functional requirements and tracked tasks when available, enabling teams to reason about change risk by feature rather than only by file.
+  \item \textbf{LLM-assisted explanation:} Uses large language models to summarize and explain results produced by deterministic analysis rather than asking models to infer codebase structure directly from raw source code.
+\end{itemize}
+
+At a high level, the design separates data collection, a shared codebase context, analysis engines, higher-level judgments, and user-facing presentation. Across all of these parts, results remain tied to specific commits, definitions stay consistent across views, missing data is shown explicitly as unknown, and user-facing explanations remain grounded in stored evidence. The detailed component breakdown, data contracts, and technical choices are presented in Chapter~\ref{ch:verification} (Section~\ref{sec:predesign}).

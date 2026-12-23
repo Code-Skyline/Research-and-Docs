@@ -1,0 +1,20 @@
+% Section 1.3 -- Aim, Objectives, and Scope.
+% Loaded from main.tex via \input{ch1/ch1_aim_objectives_scope}.
+% Conventions: bold-only emphasis (\textbf); no \emph, \textit, \underline, or \headingref.
+
+\section{Aim, Objectives, and Scope}
+\label{sec:intro-objectives}
+
+The overarching \textbf{aim} of this graduation project is to research, verify, design, build, and evaluate \textbf{CodeSkyline}, a unified, evidence-traceable codebase intelligence platform that combines spatial-temporal visualization with forward-looking collision forecasting for concurrent software development. To reach this aim, the project pursues five objectives:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Establish empirical and theoretical foundations:} Review classical, dynamic, repository-history, and AI-era code metrics alongside proactive conflict awareness research, and survey existing tools and prospective user needs (Chapter~\ref{ch:background}).
+  \item \textbf{Verify key research claims before design:} Replicate selected studies on AI-generated code quality and complexity metrics and assess the strength of evidence in the dynamic analysis literature so unvalidated assumptions do not shape the design (Chapter~\ref{ch:verification}).
+  \item \textbf{Design a modular, evidence-traceable architecture:} Define clear boundaries and principles so that the core workflow depends only on repository data while accommodating optional task-tracking and runtime sources (Section~\ref{sec:predesign}).
+  \item \textbf{Implement the core CodeSkyline platform:} Build the repository analysis pipeline, collision forecasting, interactive browser-based city view with a temporal axis, pull-request feedback, and evidence-cited explanations.
+  \item \textbf{Evaluate usefulness and trade-offs:} Assess the platform against the evaluation plan (Section~\ref{sec:evaluation-plan}), covering concurrent-change forecasting against file-overlap baselines, feature linking and explanation grounding, developer comprehension compared with a conventional two-dimensional view, and any enabled runtime or storage overhead.
+\end{enumerate}
+
+In terms of \textbf{scope}, the core product requires only a Git repository and its standard hosting metadata (commits, branches, pull requests, reviews, and automated check results). Capabilities that depend on external systems---such as linking work-tracker tickets or ingesting runtime telemetry---are treated as optional extensions rather than prerequisites.
+
+At the same time, several \textbf{boundaries and limitations} frame what the project claims (Sections~\ref{sec:positioning} and~\ref{sec:verification-implications}). First, \textbf{forecasts are advisory rather than guarantees}: historical co-change highlights where coordination deserves attention and does not replace code review or testing. Second, \textbf{unvalidated metrics are not treated as established truth}: replications in Chapter~\ref{ch:verification} show why classical complexity scores and experimental AI-oriented metrics such as LM-CC~\cite{xie2026} must be presented cautiously. Third, \textbf{runtime evidence is inherently partial and carries cost}, covering only executed paths~\cite{ernst2003,yakhin2026}. Fourth, \textbf{the exploratory user survey ($N = 14$)} relied on convenience sampling and guides requirements discovery rather than statistical generalization. Finally, \textbf{security and trust expectations for private repositories} and the \textbf{pre-implementation status of this report} mean that empirical benchmarks and user-study validation remain planned work for subsequent phases.

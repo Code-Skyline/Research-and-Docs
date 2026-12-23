@@ -1,0 +1,15 @@
+% Section 1.4 -- Project Methodology.
+% Loaded from main.tex via \input{ch1/ch1_methodology}.
+% Conventions: bold-only emphasis (\textbf); no \emph, \textit, \underline, or \headingref.
+
+\section{Project Methodology}
+\label{sec:intro-methodology}
+
+The project follows an \textbf{evidence-driven, iterative engineering approach} in which each stage directly informs the next:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Background research and problem framing:} A literature review of code metrics, AI-assisted development, conflict awareness, and runtime observability is combined with a market survey and exploratory questionnaire to identify gaps and user expectations (Chapter~\ref{ch:background}).
+  \item \textbf{Empirical verification before commitment:} Selected published findings on AI-generated code and complexity metrics are replicated, and dynamic analysis literature is graded for strength of evidence, turning empirical outcomes into concrete design rules (Chapter~\ref{ch:verification}).
+  \item \textbf{Pre-design and scenario walkthrough:} High-level layers, contracts, and failure handling are specified before implementation, illustrated through an end-to-end concurrent-change scenario (Section~\ref{sec:predesign}).
+  \item \textbf{Implementation and evaluation:} Subsequent phases implement CodeSkyline incrementally and evaluate forecasting accuracy, explanation grounding, developer comprehension, and system overhead against explicit baselines (Section~\ref{sec:evaluation-plan}).
+\end{enumerate}

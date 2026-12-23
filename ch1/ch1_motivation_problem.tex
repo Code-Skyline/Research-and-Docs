@@ -1,0 +1,27 @@
+% Section 1.1 -- Motivation and Problem Statement.
+% Loaded from main.tex via \input{ch1/ch1_motivation_problem}.
+% Conventions: bold-only emphasis (\textbf); no \emph, \textit, \underline, or \headingref.
+
+\section{Motivation and Problem Statement}
+\label{sec:intro-motivation}
+
+Modern software systems evolve continuously through parallel branches, pull requests, automated checks, and increasingly, code written with large language models (LLMs). As repositories grow in size and team count, maintaining a clear mental model of how components depend on one another, which parts change together, and where active work risks colliding becomes difficult.
+
+Three converging pressures motivate this project:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Architectural opacity and ownership uncertainty} slow down both onboarding and everyday reviews. In an exploratory survey conducted for this project ($N = 14$, Section~\ref{sec:user-survey}), 11 of 14 respondents (78.6\%) reported difficulty understanding architectural dependencies, and 8 of 14 (57.1\%) reported difficulty reading legacy code without historical context or clear author intent.
+  \item \textbf{AI-assisted development changes the risk profile of software evolution.} Empirical studies report higher churn and replacement-oriented edits rather than incremental refactoring~\cite{harding2024}, architectural drift and implicit coupling over repeated release cycles~\cite{matias2026,molison2025}, and regression drift when coding agents extend existing repositories~\cite{chen2026}. Classical per-function static metrics such as cyclomatic complexity and lines of code do not reliably distinguish defects, vulnerabilities, or task success in AI-generated code~\cite{cotroneo2025,xie2026}, and security-focused prompting does not eliminate vulnerable outputs~\cite{kharma2026}. Understanding code health therefore requires looking beyond single-snapshot function metrics.
+  \item \textbf{Concurrent development creates coordination risks that surface too late.} When two branches edit different files that historically change together, standard textual merge checks pass silently even though the changes may interact semantically or break shared assumptions. Earlier research prototypes for proactive conflict awareness---including Palantir~\cite{palantir}, Crystal~\cite{crystal}, WeCode~\cite{wecode}, and Cassandra~\cite{cassandra}---established early collision detection as a meaningful problem, yet none transitioned into a widely adopted production platform (Section~\ref{sec:conflict}).
+\end{enumerate}
+
+Although mature tools exist for individual slices of codebase understanding, they remain fragmented across separate categories with different temporal orientations (Section~\ref{sec:existing-tools}):
+
+\begin{itemize}[nosep]
+  \item \textbf{Snapshot-based static analyzers and software cities} (for example, SonarQube~\cite{sonar_editions}, CodeCity~\cite{wettel_thesis}, and CodeCharta~\cite{codecharta}) inspect structure, rules, or three-dimensional layout at a single point in time without modeling commit history or active branches.
+  \item \textbf{Behavioral analysis and engineering intelligence platforms} (for example, CodeScene~\cite{codescene_faq}) mine repository history to reveal hotspots, change coupling, and knowledge islands, but remain retrospective and lack an interactive spatial view or forward-looking collision forecasting.
+  \item \textbf{LLM-based review assistants} focus on individual pull-request diffs rather than multi-branch architecture or historical coupling, while LLMs themselves perform poorly when asked to infer call graphs and data flow directly from source code~\cite{su2026}.
+  \item \textbf{Dynamic analysis and runtime visualization tools} (for example, ExplorViz~\cite{explorviz_zoom}) show live or recent execution traces in a city metaphor, but do not join runtime evidence with commit history or combine traffic with change coupling to prioritize engineering work (Section~\ref{sec:dyn-lit}).
+\end{itemize}
+
+\textbf{Core problem:} To the best of the authors' knowledge, no existing tool unifies spatial visualization, temporal evolution, and the live state of open branches and pull requests to forecast collisions between concurrent changes before merge time while keeping reported metrics, warnings, and explanations traceable to their underlying evidence and coverage. In addition, the exploratory survey highlights practical adoption constraints: the tool must remain responsive in a standard web browser, avoid excessive AI usage costs, keep setup effort low, and surface missing evidence honestly rather than treating absence as zero risk or zero activity.

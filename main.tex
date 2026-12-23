@@ -8,6 +8,7 @@
 \usepackage{tabularx}
 \usepackage{longtable}
 \usepackage{float}       % [H] keeps a figure or table exactly where it is written
+\usepackage{indentfirst} % Indent the first paragraph after every heading uniformly
 \usepackage{enumitem}
 \usepackage{cite}
 \usepackage{xcolor}
@@ -33,25 +34,29 @@
 
 \chapter{Introduction}
 \label{ch:intro}
+\input{ch1/ch1_motivation_problem}   % Section 1.1
+\input{ch1/ch1_proposed_solution}    % Section 1.2
+\input{ch1/ch1_aim_objectives_scope} % Section 1.3
+\input{ch1/ch1_methodology}          % Section 1.4
 
 \chapter{Background and Related Work}
 \label{ch:background}
-\input{ch2_lit_review}      % Section 2.1
-\input{ch2_market_survey}   % Section 2.2
-\input{ch2_summary}     % Section 2.3
+\input{ch2/ch2_lit_review}      % Section 2.1
+\input{ch2/ch2_market_survey}   % Section 2.2
+\input{ch2/ch2_summary}         % Section 2.3
 
 \chapter{Paper Verification and Pre-Design}
 \label{ch:verification}
-\input{ch3_verification}
-\input{ch3_dynamic_findings}
-\input{ch3_predesign}
+\input{ch3/ch3_verification}
+\input{ch3/ch3_dynamic_findings}
+\input{ch3/ch3_predesign}
 
 \appendix
-\input{appendix_questionnaire}
-\input{ch3_acquisition_formats}
-\input{ch3_context_model_formats}
-\input{ch3_engine_formats}
-\input{ch3_judgment_formats}
+\input{appendices/appendix_questionnaire}
+\input{appendices/ch3_acquisition_formats}
+\input{appendices/ch3_context_model_formats}
+\input{appendices/ch3_engine_formats}
+\input{appendices/ch3_judgment_formats}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
