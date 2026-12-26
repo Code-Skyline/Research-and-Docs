@@ -1,27 +1,250 @@
-% Appendix A -- User survey questionnaire (supervisor review).
-% Fill in the questions and answer options exactly as they appeared in the form.
+% Appendix A -- User survey questionnaire and responses.
+% GENERATED from the Google Forms export "CodeSkyline Significance Survey (Responses).xlsx"
+% (sheet "Form Responses 1"). Counts and charts are computed from the export; edit the
+% generator rather than the numbers.
 
-\chapter{User Survey Questionnaire}
+\definecolor{svhigh}{HTML}{0F4A96}
+\definecolor{svmid}{HTML}{257DE0}
+\definecolor{svlow}{HTML}{84B9F3}
+\definecolor{svink}{HTML}{191919}
+
+\chapter{User Survey Questionnaire and Responses}
 \label{app:questionnaire}
 
-This appendix reproduces the questionnaire used in the exploratory user survey (Section~\ref{sec:user-survey}). It was administered online using \textbf{[TODO: tool]} between \textbf{[TODO: dates]}.
+This appendix gives the questionnaire used in the exploratory user survey (Section~\ref{sec:user-survey}) and the distribution of the answers to each question. The questionnaire was titled \emph{CodeSkyline Significance Survey} and administered online using Google Forms in two rounds, on 3 and 4 September 2026 and between 6 and 18 December 2026; 35 responses were received from professional software engineers, and every respondent answered all closed questions. Questions and answer options are given as they appeared in the form, including their spelling. Each closed question is followed by a chart of its answers, giving the number of respondents and, where space allows, the share of all 35. The open questions are summarized by theme; respondents are numbered R1 to R35 in the order in which they submitted the form.
 
-\section*{Part 1: Background}
-\begin{enumerate}[label=Q\arabic*.]
-  \item \textbf{[TODO: e.g., current role]}
-\end{enumerate}
+\section*{Part 1: Difficulties and core features}
 
-\section*{Part 2: Difficulties with existing codebases}
-\begin{enumerate}[label=Q\arabic*., resume]
-  \item \textbf{[TODO: multi-selection question on difficulties, with all answer options]}
-\end{enumerate}
+\paragraph{Q1. What is the most frustrating part of joining an existing codebase or working on a multi-person project?}
+Multiple selection; respondents selected 1.97 options on average. The two \emph{Other} answers were ``It is confusing when I find two major conventions and not know which one is deprecated'' (R7) and ``Figuring out the existing code-styles that (that must be followed for consistency) if they are not properly documented'' (R9).
 
-\section*{Part 3: Candidate features}
-\begin{enumerate}[label=Q\arabic*., resume]
-  \item \textbf{[TODO: likelihood-rating questions, with the rating scale]}
-\end{enumerate}
+\begin{figure}[H]
+  \centering
+\begin{tikzpicture}[font=\small]
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-0.800) {Figuring out how different\\components/modules connect to each\\other};
+  \fill[svmid] (0.000,-1.010) [rounded corners=1.2pt] -- (5.600,-1.010) -- (5.600,-0.590) [sharp corners] -- (0.000,-0.590) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (5.720,-0.800) {28 (80.0\%)};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-2.400) {Finding out that changing one\\small function broke something\\completely unrelated};
+  \fill[svmid] (0.000,-2.610) [rounded corners=1.2pt] -- (3.200,-2.610) -- (3.200,-2.190) [sharp corners] -- (0.000,-2.190) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (3.320,-2.400) {16 (45.7\%)};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-4.000) {Reading legacy code without\\knowing who wrote it or why it was\\written that way};
+  \fill[svmid] (0.000,-4.210) [rounded corners=1.2pt] -- (2.600,-4.210) -- (2.600,-3.790) [sharp corners] -- (0.000,-3.790) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (2.720,-4.000) {13 (37.1\%)};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-5.600) {Having no clear idea where\\technical debt/bad code is\\concentrated};
+  \fill[svmid] (0.000,-5.810) [rounded corners=1.2pt] -- (2.400,-5.810) -- (2.400,-5.390) [sharp corners] -- (0.000,-5.390) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (2.520,-5.600) {12 (34.3\%)};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-6.780) {Other (free text)};
+  \fill[svmid] (0.000,-6.990) [rounded corners=1.2pt] -- (0.400,-6.990) -- (0.400,-6.570) [sharp corners] -- (0.000,-6.570) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (0.520,-6.780) {2 (5.7\%)};
+  \draw[black!35, line width=0.4pt] (0,0.05) -- (0,-7.210);
+\end{tikzpicture}
+  \caption{Answers to Q1 (multiple selection, $N = 35$; shares do not sum to 100\%).}
+  \label{fig:survey-q1}
+\end{figure}
 
-\section*{Part 4: Open questions}
-\begin{enumerate}[label=Q\arabic*., resume]
-  \item \textbf{[TODO: free-text questions]}
-\end{enumerate}
+\paragraph{Q2. How important it is to you that a codebase visualization tools offers the following?}
+One rating per row. Scale: High Value (Would save a lot of headache); Moderate Value (Nice to have, but not critical); Low Value (This is already easy to deal with).
+
+\begin{figure}[H]
+  \centering
+\begin{tikzpicture}[font=\small]
+  \fill[svhigh, rounded corners=1pt] (0.00,0.55) rectangle ++(0.32,0.22);
+  \node[anchor=west, inner sep=0pt] at (0.42,0.66) {High value};
+  \fill[svmid, rounded corners=1pt] (2.87,0.55) rectangle ++(0.32,0.22);
+  \node[anchor=west, inner sep=0pt] at (3.29,0.66) {Moderate value};
+  \fill[svlow, rounded corners=1pt] (6.50,0.55) rectangle ++(0.32,0.22);
+  \node[anchor=west, inner sep=0pt] at (6.92,0.66) {Low value};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-0.590) {Indicating which parts of the code\\need refactoring};
+  \fill[svhigh, rounded corners=1.2pt] (0.000,-0.800) rectangle (3.273,-0.380);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (0.080,-0.590) {13 (37\%)};
+  \fill[svmid, rounded corners=1.2pt] (3.343,-0.800) rectangle (8.416,-0.380);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (3.423,-0.590) {20 (57\%)};
+  \fill[svlow, rounded corners=1.2pt] (8.486,-0.800) rectangle (9.000,-0.380);
+  \node[anchor=west, inner sep=0pt, text=svink, font=\scriptsize] at (8.566,-0.590) {2};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-1.770) {Indicating which parts of the code\\are heavily coupled};
+  \fill[svhigh, rounded corners=1.2pt] (0.000,-1.980) rectangle (6.359,-1.560);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (0.080,-1.770) {25 (71\%)};
+  \fill[svmid, rounded corners=1.2pt] (6.429,-1.980) rectangle (8.159,-1.560);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (6.509,-1.770) {7};
+  \fill[svlow, rounded corners=1.2pt] (8.229,-1.980) rectangle (9.000,-1.560);
+  \node[anchor=west, inner sep=0pt, text=svink, font=\scriptsize] at (8.309,-1.770) {3};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-3.160) {Warning if two teammates are\\scheduled to edit the same module\\before code is written};
+  \fill[svhigh, rounded corners=1.2pt] (0.000,-3.370) rectangle (4.044,-2.950);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (0.080,-3.160) {16 (46\%)};
+  \fill[svmid, rounded corners=1.2pt] (4.114,-3.370) rectangle (7.387,-2.950);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (4.194,-3.160) {13 (37\%)};
+  \fill[svlow, rounded corners=1.2pt] (7.457,-3.370) rectangle (9.000,-2.950);
+  \node[anchor=west, inner sep=0pt, text=svink, font=\scriptsize] at (7.537,-3.160) {6};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-4.550) {Mapping pieces of code / files to\\their authors};
+  \fill[svhigh, rounded corners=1.2pt] (0.000,-4.760) rectangle (0.959,-4.340);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (0.080,-4.550) {4};
+  \fill[svmid, rounded corners=1.2pt] (1.029,-4.760) rectangle (3.273,-4.340);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (1.109,-4.550) {9 (26\%)};
+  \fill[svlow, rounded corners=1.2pt] (3.343,-4.760) rectangle (9.000,-4.340);
+  \node[anchor=west, inner sep=0pt, text=svink, font=\scriptsize] at (3.423,-4.550) {22 (63\%)};
+\end{tikzpicture}
+  \caption{Answers to Q2 ($N = 35$ per row).}
+  \label{fig:survey-q2}
+\end{figure}
+
+\paragraph{Q3. Would visualizing code as a 3D interactive city (where, for example, height = file size, color = code health) with the features mentioned so far improve how quickly you understand project structure?}
+Single choice.
+
+\begin{figure}[H]
+  \centering
+\begin{tikzpicture}[font=\small]
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-0.590) {Yes, visual maps make navigation\\much faster};
+  \fill[svmid] (0.000,-0.800) [rounded corners=1.2pt] -- (3.200,-0.800) -- (3.200,-0.380) [sharp corners] -- (0.000,-0.380) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (3.320,-0.590) {16 (45.7\%)};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-1.560) {Neutral / Unsure};
+  \fill[svmid] (0.000,-1.770) [rounded corners=1.2pt] -- (3.200,-1.770) -- (3.200,-1.350) [sharp corners] -- (0.000,-1.350) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (3.320,-1.560) {16 (45.7\%)};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-2.530) {No, I prefer standard 2D file\\trees and lists};
+  \fill[svmid] (0.000,-2.740) [rounded corners=1.2pt] -- (0.600,-2.740) -- (0.600,-2.320) [sharp corners] -- (0.000,-2.320) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (0.720,-2.530) {3 (8.6\%)};
+  \draw[black!35, line width=0.4pt] (0,0.05) -- (0,-3.170);
+\end{tikzpicture}
+  \caption{Answers to Q3 ($N = 35$).}
+  \label{fig:survey-q3}
+\end{figure}
+
+\paragraph{Q4. Have you ever worked / interned in an environment where a codebase visualization like this could be used?}
+Single choice.
+
+\begin{figure}[H]
+  \centering
+\begin{tikzpicture}[font=\small]
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-0.800) {Yes, I can see tool like this\\being useful where I worked /\\interned};
+  \fill[svmid] (0.000,-1.010) [rounded corners=1.2pt] -- (2.800,-1.010) -- (2.800,-0.590) [sharp corners] -- (0.000,-0.590) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (2.920,-0.800) {14 (40.0\%)};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-2.400) {Yes, I can see tool like this\\being useful in (non-proffesional)\\projects I've worked on};
+  \fill[svmid] (0.000,-2.610) [rounded corners=1.2pt] -- (2.600,-2.610) -- (2.600,-2.190) [sharp corners] -- (0.000,-2.190) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (2.720,-2.400) {13 (37.1\%)};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-3.790) {We used a similar tool where I\\worked / intered before};
+  \fill[svmid] (0.000,-4.000) [rounded corners=1.2pt] -- (0.400,-4.000) -- (0.400,-3.580) [sharp corners] -- (0.000,-3.580) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (0.520,-3.790) {2 (5.7\%)};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-5.180) {No, I don't think it would be\\useful in the environments I've\\worked in};
+  \fill[svmid] (0.000,-5.390) [rounded corners=1.2pt] -- (1.200,-5.390) -- (1.200,-4.970) [sharp corners] -- (0.000,-4.970) -- cycle;
+  \node[anchor=west, inner sep=0pt, text=svink] at (1.320,-5.180) {6 (17.1\%)};
+  \draw[black!35, line width=0.4pt] (0,0.05) -- (0,-6.030);
+\end{tikzpicture}
+  \caption{Answers to Q4 ($N = 35$).}
+  \label{fig:survey-q4}
+\end{figure}
+
+\paragraph{Q5. What would be your main concern when considering using such a tool?}
+Free text, optional; answered by 12 respondents and summarized in Table~\ref{tab:survey-q5}.
+
+\section*{Part 2: Secondary features}
+
+\paragraph{Q6. How likely is each of the following features to raise the tool's value to you?}
+One rating per row. Scale: Highly Likely (Might change my mind about NOT using the tool); Moderately Likely (Doesn't add much value); Unlikely (Wouldn't use this feature in the tool).
+
+\begin{figure}[H]
+  \centering
+\begin{tikzpicture}[font=\small]
+  \fill[svhigh, rounded corners=1pt] (0.00,0.55) rectangle ++(0.32,0.22);
+  \node[anchor=west, inner sep=0pt] at (0.42,0.66) {Highly likely};
+  \fill[svmid, rounded corners=1pt] (3.44,0.55) rectangle ++(0.32,0.22);
+  \node[anchor=west, inner sep=0pt] at (3.86,0.66) {Moderately likely};
+  \fill[svlow, rounded corners=1pt] (7.64,0.55) rectangle ++(0.32,0.22);
+  \node[anchor=west, inner sep=0pt] at (8.06,0.66) {Unlikely};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-0.590) {AI-powered automated code health\\reviews};
+  \fill[svhigh, rounded corners=1.2pt] (0.000,-0.800) rectangle (4.559,-0.380);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (0.080,-0.590) {18 (51\%)};
+  \fill[svmid, rounded corners=1.2pt] (4.629,-0.800) rectangle (8.416,-0.380);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (4.709,-0.590) {15 (43\%)};
+  \fill[svlow, rounded corners=1.2pt] (8.486,-0.800) rectangle (9.000,-0.380);
+  \node[anchor=west, inner sep=0pt, text=svink, font=\scriptsize] at (8.566,-0.590) {2};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-1.770) {IDE extension that evaluates code\\health as you write};
+  \fill[svhigh, rounded corners=1.2pt] (0.000,-1.980) rectangle (5.330,-1.560);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (0.080,-1.770) {21 (60\%)};
+  \fill[svmid, rounded corners=1.2pt] (5.400,-1.980) rectangle (8.673,-1.560);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (5.480,-1.770) {13 (37\%)};
+  \fill[svlow, rounded corners=1.2pt] (8.743,-1.980) rectangle (9.000,-1.560);
+  \node[anchor=west, inner sep=0pt, text=svink, font=\scriptsize] at (9.100,-1.770) {1};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-2.950) {Integration with project\\management and versioning tools};
+  \fill[svhigh, rounded corners=1.2pt] (0.000,-3.160) rectangle (5.587,-2.740);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (0.080,-2.950) {22 (63\%)};
+  \fill[svmid, rounded corners=1.2pt] (5.657,-3.160) rectangle (8.416,-2.740);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (5.737,-2.950) {11 (31\%)};
+  \fill[svlow, rounded corners=1.2pt] (8.486,-3.160) rectangle (9.000,-2.740);
+  \node[anchor=west, inner sep=0pt, text=svink, font=\scriptsize] at (8.566,-2.950) {2};
+  \node[anchor=east, text width=6.3cm, align=right, inner sep=0pt] at (-0.25,-4.130) {Security enhancement and\\vulnerability detection};
+  \fill[svhigh, rounded corners=1.2pt] (0.000,-4.340) rectangle (6.101,-3.920);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (0.080,-4.130) {24 (69\%)};
+  \fill[svmid, rounded corners=1.2pt] (6.171,-4.340) rectangle (8.159,-3.920);
+  \node[anchor=west, inner sep=0pt, text=white, font=\scriptsize] at (6.251,-4.130) {8 (23\%)};
+  \fill[svlow, rounded corners=1.2pt] (8.229,-4.340) rectangle (9.000,-3.920);
+  \node[anchor=west, inner sep=0pt, text=svink, font=\scriptsize] at (8.309,-4.130) {3};
+\end{tikzpicture}
+  \caption{Answers to Q6 ($N = 35$ per row).}
+  \label{fig:survey-q6}
+\end{figure}
+
+\paragraph{Q7. Is there a reason you wouldn't consider using this tool even if it implements features mentioned in both sections?}
+Free text, optional; answered by 10 respondents and summarized in Table~\ref{tab:survey-q7}.
+
+\paragraph{Q8. Any comments and / or suggestions?}
+Free text, optional; answered by 7 respondents and summarized in Table~\ref{tab:survey-q8}.
+
+\section*{Summary of the free-text answers}
+\phantomsection\label{app:free-text}
+
+The answers to the three open questions were grouped into themes, one table per question. Quotations are verbatim, including spelling; a quotation may be an excerpt of a longer answer. Table~\ref{tab:survey-concerns} in Section~\ref{sec:user-survey} combines the three questions by respondent.
+
+\begin{table}[H]
+  \centering
+  \caption{Themes in the answers to Q5, main concern about using the tool (12 of 35 respondents answered; an answer can have several themes).}
+  \label{tab:survey-q5}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{4.5cm}P{2.3cm}Y@{}}
+    \toprule
+    \textbf{Theme} & \textbf{Respondents} & \textbf{Representative answer} \\
+    \midrule
+    Usability, learning curve and over-engineering & 4: R9, R14, R15, R28 & ``It needs to be simple and easy to use without confusing details so it doesn't turn from being helpful to just adding more confusion'' (R15) \\
+    Value next to AI assistants and agent-written code & 3: R6, R23, R29 & ``Making a good looking city but finding that ai can just explain the code to me in text'' (R6) \\
+    Visual clutter in large repositories & 2: R17, R29 & ``too much visual noise, layout routing causing many overlapping arrows'' (R17) \\
+    Accuracy of the results and how code health is judged & 2: R23, R28 & ``How accurate this data'' (R28) \\
+    Performance on modest hardware and after each change & 1: R3 & ``If my poor gpu can run it and how much time will be consumed if i change a line of code'' (R3) \\
+    Integration with AI assistants through MCP & 1: R7 & ``If its output is large may be Mcp will facilitate its Ai integration'' (R7) \\
+    Privacy of code & 1: R26 & ``Privacy of code'' (R26) \\
+    Summaries of dependencies and of each major code block & 1: R33 & ``summarize how the different code files depend on and interact with each other, including their functions, methods, and classes'' (R33) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Themes in the answers to Q7, reasons not to use the tool (10 of 35 respondents answered; an answer can have several themes).}
+  \label{tab:survey-q7}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{4.5cm}P{2.3cm}Y@{}}
+    \toprule
+    \textbf{Theme} & \textbf{Respondents} & \textbf{Representative answer} \\
+    \midrule
+    Slowness: processing large codebases and keeping up with changes & 4: R9, R15, R26, R33 & ``If the tool is slow, i.e. takes a lot of time to process large existing codebases'' (R9) \\
+    Effort: hard to use, long setup or wasted time & 4: R7, R10, R28, R33 & ``If it's takes too much time to integrate or setup'' (R10) \\
+    Cost: paid tool or LLM tokens for the whole codebase & 3: R3, R6, R7 & ``High price as if it is implemented using an ai then you will need tokens for the whole codebase'' (R6) \\
+    Mistakes and bugs in the analysis & 2: R15, R26 & ``if it makes mistakes when mapping how different parts of the code connect'' (R15) \\
+    Visualization alone is not enough in large repositories & 1: R29 & ``adding deep navigations, mcp connectors or built in ai would make me really consider it'' (R29) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Themes in the answers to Q8, comments and suggestions (7 of 35 respondents answered; an answer can have several themes).}
+  \label{tab:survey-q8}
+  \small
+  \begin{tabularx}{\textwidth}{@{}P{4.5cm}P{2.3cm}Y@{}}
+    \toprule
+    \textbf{Theme} & \textbf{Respondents} & \textbf{Representative answer} \\
+    \midrule
+    Encouragement, no further suggestion & 4: R3, R14, R15, R23 & --- \\
+    Scope too broad; security review already exists in other tools & 1: R32 & ``security reviews and vulnerability already exist as in github bugbot and it is integrated with github'' (R32) \\
+    Handle projects without test coverage & 1: R7 & ``Handle projects with no testsuite coverage'' (R7) \\
+    Precise line-level suggestions; never modify code without explicit approval & 1: R33 & ``never modify anything without my explicit approval or clearly notifying me first'' (R33) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

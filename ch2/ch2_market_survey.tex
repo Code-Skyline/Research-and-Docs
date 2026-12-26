@@ -195,42 +195,114 @@ Table~\ref{tab:orientation} classifies the indirect alternatives alongside our p
 \subsection{Exploratory User Survey}
 \label{sec:user-survey}
 
-% REVIEW: state that the team ran the survey, how many took part and how it was run; questionnaire in appendix.
-To complement the tool analysis with empirical evidence on user needs, the project team designed and administered an online questionnaire using \textbf{[TODO: tool, e.g., Google Forms]}. It was distributed through \textbf{[TODO: channel]} between \textbf{[TODO: dates]}, and \textbf{14 software engineers, developers and interns completed it ($N = 14$)}. The questionnaire examined difficulties encountered when joining an existing codebase or collaborating on multi-developer projects, the likelihood that candidate secondary features would increase adoption, and open-ended concerns regarding usability and adoption. It combined multi-selection items, likelihood ratings and free-text responses.
-See Appendix~\ref{app:questionnaire} for the questionnaire.
+To complement the tool analysis with evidence on user needs, the project team designed an online questionnaire in Google Forms and distributed it through \textbf{[TODO: channel]}. Responses were collected in two rounds, on 3 and 4 September 2026 (15 responses) and between 6 and 18 December 2026 (20 responses), giving \textbf{35 responses ($N = 35$)}; every respondent answered all closed questions. \textbf{The respondents are professional software engineers}: the questionnaire was distributed to and answered by practising engineers, so the results reflect the experience of people who work on production codebases. Their profession is known from the distribution of the questionnaire rather than recorded in the form, which asked no role question.
 
-% REVIEW: "Friction points" renamed; counts reported next to percentages.
+The questionnaire had two parts. The first asked about the difficulties of joining an existing codebase or working on a multi-person project, the value of four core capabilities, whether a three-dimensional city would make the project structure quicker to understand, and whether the tool would fit the environments the respondent had worked in. The second asked how likely four secondary features were to raise the tool's value, followed by three open questions on concerns, reasons for not adopting the tool and general comments. Appendix~\ref{app:questionnaire} gives the questionnaire, a chart of the answers to every closed question and a summary of the free-text answers by question. All percentages below are of the 35 respondents.
+
 \paragraph{Reported difficulties.}
-Two difficulties dominated the multi-selection responses. \textbf{Opacity of architectural dependencies}—understanding how components and modules connect—was reported by \textbf{11 of the 14 respondents (78.6\%)}. \textbf{Reading legacy code without knowledge of the author's intent or historical context} was reported by \textbf{8 respondents (57.1\%)}. Secondary difficulties included unexpected side effects, where modifying one module breaks unrelated components, and poor visibility into concentrated technical debt and deprecated conventions.
-
-\paragraph{Feature demand.}
-Two secondary features attracted unexpectedly high interest, as summarized in Table~\ref{tab:survey}, whereas real-time IDE extensions and automated pull-request review were rated lower.
+Respondents could select any of four listed difficulties and add their own (Table~\ref{tab:survey-difficulties}); they selected 1.97 on average. \textbf{Understanding how components and modules connect} dominated, with \textbf{28 respondents (80.0\%)}. The second most frequent difficulty, \textbf{a small change breaking something unrelated} (16, 45.7\%), is also a symptom of hidden coupling: 31 respondents (88.6\%) selected at least one of these two. Reading legacy code without knowing who wrote it or why, and not knowing where technical debt is concentrated, were each reported by about a third. The two added answers both concerned \textbf{undocumented conventions}: code styles that must be followed but are not written down, and two coexisting conventions of which one is deprecated without this being visible.
 
 \begin{table}[htbp]
   \centering
-  \caption{Principal quantitative results of the exploratory survey ($N = 14$).}
-  \label{tab:survey}
+  \caption{Difficulties when joining an existing codebase or working on a multi-person project (multiple selection, $N = 35$).}
+  \label{tab:survey-difficulties}
   \small
   \begin{tabularx}{\textwidth}{@{}Xrr@{}}
     \toprule
-    \textbf{Finding} & \textbf{Respondents} & \textbf{Share} \\
+    \textbf{Difficulty} & \textbf{Respondents} & \textbf{Share} \\
     \midrule
-    Dependency opacity reported as a difficulty                                         & 11 & 78.6\% \\
-    Integration with project-management tools rated highly likely to increase adoption  & 11 & 78.6\% \\
-    Legacy code and ownership uncertainty reported as a difficulty                      & 8  & 57.1\% \\
-    Integrated vulnerability scanning rated highly likely to increase adoption          & 8  & 57.1\% \\
+    Figuring out how different components or modules connect to each other          & 28 & 80.0\% \\
+    Changing one small function broke something completely unrelated                & 16 & 45.7\% \\
+    Reading legacy code without knowing who wrote it or why it was written that way & 13 & 37.1\% \\
+    No clear idea where technical debt or bad code is concentrated                  & 12 & 34.3\% \\
+    Other: undocumented or conflicting code conventions                             & 2  & 5.7\% \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\paragraph{Adoption barriers.}
-The free-text responses identified three recurring concerns: \textbf{rendering latency and GPU resource consumption} on large monorepositories; \textbf{LLM token costs and subscription pricing} for analyses requiring full-codebase context; and the \textbf{learning curve of a three-dimensional interface}, which respondents expected to remain intuitive with minimal setup.
+\paragraph{Value of the core capabilities.}
+Table~\ref{tab:survey-core} gives the rated value of the four core capabilities. \textbf{Indicating heavily coupled code} was rated highly valuable by \textbf{25 respondents (71.4\%)}, the strongest result of the survey and consistent with the dominant difficulty. \textbf{Warning when two teammates are about to edit the same module} was rated highly valuable by 16 (45.7\%) and at least moderately valuable by 29 (82.9\%), but also had the largest share of low ratings (17.1\%). The item described a warning before any code is written, whereas the proposed system forecasts collisions from branches and pull requests already in flight; it therefore measures interest in the coordination problem rather than in the specific mechanism. Indicating code that needs refactoring was mostly seen as useful but not critical.
+
+\textbf{Mapping code to its authors was rated of low value by 22 respondents (62.9\%)}, because, as one respondent noted, Git already provides authorship. Even among the 13 respondents who found legacy code difficult, only 2 rated author mapping highly valuable. The difficulty with legacy code thus lies in the missing \emph{intent} and history behind it, which a list of names does not supply.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Rated value of the core capabilities of a codebase visualization tool ($N = 35$). High: ``would save a lot of headache''; moderate: ``nice to have, but not critical''; low: ``this is already easy to deal with''.}
+  \label{tab:survey-core}
+  \small
+  \begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+    \toprule
+    \textbf{Capability} & \textbf{High} & \textbf{Moderate} & \textbf{Low} \\
+    \midrule
+    Indicating which parts of the code are heavily coupled                     & 25 (71.4\%) & 7 (20.0\%)  & 3 (8.6\%) \\
+    Warning if two teammates are scheduled to edit the same module             & 16 (45.7\%) & 13 (37.1\%) & 6 (17.1\%) \\
+    Indicating which parts of the code need refactoring                        & 13 (37.1\%) & 20 (57.1\%) & 2 (5.7\%) \\
+    Mapping pieces of code or files to their authors                           & 4 (11.4\%)  & 9 (25.7\%)  & 22 (62.9\%) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Three-dimensional city and fit with practice.}
+Asked whether a three-dimensional city, with the features above, would make the project structure quicker to understand, \textbf{16 respondents (45.7\%) answered yes, 16 (45.7\%) were neutral or unsure} and 3 (8.6\%) preferred conventional two-dimensional file trees and lists. The benefit of the city metaphor is therefore not established by the survey (Figure~\ref{fig:survey-q3}). As for fit with practice, 14 respondents (40.0\%) saw a use for such a tool where they had worked or interned, 2 (5.7\%) had used a similar tool, 13 (37.1\%) saw a use only in non-professional projects and 6 (17.1\%) saw no use in the environments they had worked in (Figure~\ref{fig:survey-q4}). Fifteen of the 16 respondents who expected faster navigation also saw a use in their own environment.
+
+\paragraph{Secondary features.}
+All four secondary features were rated highly likely to raise the tool's value by a majority (Table~\ref{tab:survey-secondary}). \textbf{Security enhancement and vulnerability detection} ranked first with \textbf{24 respondents (68.6\%)}, followed by \textbf{integration with tools for project management and versioning} (22, 62.9\%) and an IDE extension that evaluates code health while writing (21, 60.0\%). AI-powered code health reviews ranked last (18, 51.4\%), which matches the doubts about LLM-judged code health raised in the free-text answers. The middle option was labelled ``moderately likely (doesn't add much value)'', which combines a positive and a negative reading, so only the top category is interpreted.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Likelihood that secondary features raise the tool's value ($N = 35$). High: ``might change my mind about not using the tool''; moderate: ``doesn't add much value''; unlikely: ``wouldn't use this feature in the tool''.}
+  \label{tab:survey-secondary}
+  \small
+  \begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+    \toprule
+    \textbf{Feature} & \textbf{High} & \textbf{Moderate} & \textbf{Unlikely} \\
+    \midrule
+    Security enhancement and vulnerability detection         & 24 (68.6\%) & 8 (22.9\%)  & 3 (8.6\%) \\
+    Integration with project-management and versioning tools & 22 (62.9\%) & 11 (31.4\%) & 2 (5.7\%) \\
+    IDE extension that evaluates code health as you write    & 21 (60.0\%) & 13 (37.1\%) & 1 (2.9\%) \\
+    AI-powered automated code health reviews                 & 18 (51.4\%) & 15 (42.9\%) & 2 (5.7\%) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Adoption concerns.}
+Fourteen respondents (40.0\%) answered at least one open question. Their answers were grouped into themes (Table~\ref{tab:survey-concerns}); one answer can belong to several. \textbf{Usability} was the most frequent: respondents feared a steep learning curve, an over-engineered tool or long setup, and asked for an onboarding in which basic use is easy and advanced features can come later. \textbf{Performance} followed, both when rendering on modest hardware and when updating the analysis after every change to a large or fast-moving codebase. Four respondents questioned the \textbf{accuracy} of the results, including how code health is defined and whether an LLM's judgment of it can be trusted. Four questioned the tool's \textbf{value next to AI assistants}: one suggested that it be presented as a way to understand a codebase an agent has just written rather than legacy code, and another described a static graph of files, decisions and technical debt whose main use was not the picture, which became ``so bloated that its hard to navigate'', but letting an AI answer questions about the project with evidence. Two respondents suggested connecting the tool to AI assistants through MCP. Cost concerns referred to subscription prices and to the tokens needed when an LLM processes the whole codebase.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Themes in the free-text answers (14 of 35 respondents answered at least one open question; an answer can have several themes).}
+  \label{tab:survey-concerns}
+  \small
+  \begin{tabularx}{\textwidth}{@{}Xr@{}}
+    \toprule
+    \textbf{Theme} & \textbf{Respondents} \\
+    \midrule
+    Usability, learning curve and setup effort                                  & 7 \\
+    Performance: rendering, processing of large codebases, update latency       & 5 \\
+    Accuracy and trustworthiness of results, including LLM-judged code health   & 4 \\
+    Value next to AI assistants and agent-written code                          & 4 \\
+    Cost: subscription price and LLM tokens                                     & 3 \\
+    Visual clutter in large repositories                                        & 3 \\
+    Overlap with existing tools                                                 & 2 \\
+    Integration with AI assistants (e.g., through MCP)                          & 2 \\
+    Privacy of code; changes only with explicit approval; projects without tests & 1 each \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \paragraph{Design implications.}
-The two dominant difficulties correspond directly to the core behavioral analyses planned for our proposed system, namely \textbf{change-coupling detection and knowledge-silo identification}. The reported barriers translate into three non-functional requirements: \textbf{responsive rendering on large repositories, bounded LLM usage cost, and minimal configuration effort}.
+The results translate into six implications for the proposed system:
+\begin{enumerate}[nosep]
+  \item \textbf{Coupling is the core.} Dependency and co-change coupling address the dominant difficulty (80.0\%) and the most valued capability (71.4\%), and are therefore the primary analyses and the default view.
+  \item \textbf{Ownership is context, not a headline.} Author mapping alone was rated of low value, so ownership is shown together with the commits, pull requests and reviews that explain why code was written as it is.
+  \item \textbf{Collision forecasting needs to prove itself.} Interest is broad but less intense than for coupling, so forecasts remain advisory and their usefulness is part of the planned evaluation.
+  \item \textbf{The city is a hypothesis.} With almost half of the respondents unsure, faster comprehension through the city view is tested against a two-dimensional alternative (Section~\ref{sec:presentation}), and lines are drawn only for the current selection to limit visual clutter.
+  \item \textbf{Non-functional requirements.} Responsive rendering and incremental updates on large repositories, bounded LLM usage cost, low setup effort with gradual onboarding, visible accuracy and coverage of each result, and no change to code without the user's explicit approval.
+  \item \textbf{Fit with AI-assisted development.} The evidence behind the city should also be available to AI assistants, for example through MCP, and code written by agents is an explicit use case alongside legacy code.
+\end{enumerate}
 
 \paragraph{Limitations of the survey.}
-The sample is small, was obtained through convenience sampling and consists of self-reported responses from a population not necessarily representative of the primary target users, namely technical leads and engineering managers. Accordingly, the percentages do not support statistical inference; the survey serves instead as \textbf{exploratory requirements elicitation} generating hypotheses for evaluation in later phases.
+The sample is small and was obtained through convenience sampling, and the responses are self-reported. Because the form did not record seniority or position, it is unknown how well the primary target users, namely technical leads and engineering managers, are represented among the engineers who answered. The two rounds were three months apart, and several items constrain interpretation: the collision item described a warning before code is written rather than the planned forecast from open work, the example city mapping (height for file size) was itself criticized by one respondent, and the middle option of the likelihood scale was ambiguous. Accordingly, the percentages do not support statistical inference; the survey serves as \textbf{exploratory requirements elicitation} that generates hypotheses for evaluation in later phases.
 
 % ------------------------------------------------------------------
 \subsection{Market Positioning, Gap, and Limitations}
